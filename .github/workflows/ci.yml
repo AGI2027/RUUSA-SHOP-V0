@@ -34,5 +34,5 @@ jobs:
       - name: lychee (local links)
         uses: lycheeverse/lychee-action@v2
         with:
-          args: --config lychee.toml './**/*.md' './**/*.html'
+          args: --config lychee.toml --exclude-path .git .
           fail: true
