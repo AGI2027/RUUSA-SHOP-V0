@@ -98,8 +98,8 @@ ${opts.extra || ''}
 <span class="check"><input type="radio" name="contact_method" id="ld-m-tg" value="telegram" checked><label for="ld-m-tg">Telegram</label></span>
 <span class="check"><input type="radio" name="contact_method" id="ld-m-ph" value="phone"><label for="ld-m-ph">${T('Телефон', 'Phone')}</label></span>
 </div>
-<label class="label" for="ld-contact" data-contact-label>${T('Ваш @username в Telegram (по желанию)', 'Your Telegram @username (optional)')}</label>
-<input id="ld-contact" name="contact" autocomplete="off" maxlength="64" placeholder="@username" aria-describedby="ld-contact-h ld-contact-e">
+<label class="label" for="ld-contact" data-contact-label>${T('Ваш @username в Telegram', 'Your Telegram @username')}</label>
+<input id="ld-contact" name="contact" required aria-required="true" autocomplete="off" maxlength="64" placeholder="@username" aria-describedby="ld-contact-h ld-contact-e">
 <p class="hint" id="ld-contact-h" data-contact-hint>${T('После отправки откройте заявку в Telegram — менеджер ответит там.', 'After sending, open the request in Telegram and the manager will reply there.')}</p>
 <p class="error" id="ld-contact-e" data-err="contact" hidden></p>
 </fieldset>

@@ -15,7 +15,7 @@ export function normPhone(s) {
   else if (/^9\d{9}$/.test(d)) d = '+7' + d;
   return /^\+7\d{10}$/.test(d) ? d : null;
 }
-/** Telegram @username → «@name» или null. Пустое значение допустимо (контакт придёт из Telegram). */
+/** Telegram @username → «@name» или null. Контакт обязателен (бэкенд: contact required). */
 export function normTg(s) {
   const x = String(s || '').trim().replace(/^https?:\/\/t\.me\//i, '').replace(/^@?/, '@');
   return /^@[A-Za-z0-9_]{5,32}$/.test(x) ? x : null;
@@ -31,7 +31,7 @@ export function buildLead(v) {
   if (method === 'phone') {
     const p = normPhone(contact);
     if (!p) errors.contact = t('err_contact_phone'); else contact = p;
-  } else if (contact) {
+  } else {
     const u = normTg(contact);
     if (!u) errors.contact = t('err_contact_tg'); else contact = u;
   }
@@ -118,7 +118,7 @@ function successView(out, code, duplicate) {
 function errorView(out, r, start) {
   const msg = r.kind === 'network' || r.kind === 'timeout' ? t('lead_err_network')
     : r.kind === 'rate' ? t('lead_err_rate') : r.kind === 'server' ? t('lead_err_server')
-      : t('lead_err_invalid') + (r.detail ? ' (' + r.detail + ')' : '');
+      : /contact/i.test(String(r.detail || '')) ? t('err_contact_tg') : t('lead_err_invalid');
   out.replaceChildren(el('div', { class: 'lead-err' }, el('p', null, msg),
     el('p', { class: 'cta-row' }, el('a', { class: 'btn btn-tg btn-sm', href: tgStart(start), rel: 'noopener' }, t('lead_tg_write')))));
 }
