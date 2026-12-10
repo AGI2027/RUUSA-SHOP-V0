@@ -35,7 +35,6 @@ export function buildLead(v) {
     const u = normTg(contact);
     if (!u) errors.contact = t('err_contact_tg'); else contact = u;
   }
-  if (!v.consent) errors.consent = t('err_consent');
   if (Object.keys(errors).length) return { errors };
   const body = { what, contact_method: method, consent: true, source: String(v.source || 'site_home').slice(0, 64), website: String(v.website || '') };
   if (contact) body.contact = contact;
@@ -71,7 +70,7 @@ export async function sendLead(body, { timeout = 15000 } = {}) {
 function setErr(form, name, msg) {
   const e = form.querySelector(`[data-err="${name}"]`);
   if (e) { e.hidden = !msg; e.textContent = msg || ''; }
-  const inp = name === 'consent' ? form.elements.consent : form.elements[name];
+  const inp = form.elements[name];
   if (inp && inp.setAttribute) inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
 }
 
@@ -131,18 +130,18 @@ export function initLead() {
     const btn = $('[data-lead-btn]', form);
     syncMethod(form);
     for (const r of form.elements.contact_method) r.addEventListener('change', () => { syncMethod(form); setErr(form, 'contact', ''); });
-    form.addEventListener('input', (e) => { if (e.target.name) setErr(form, e.target.name === 'consent' ? 'consent' : e.target.name, ''); });
+    form.addEventListener('input', (e) => { if (e.target.name) setErr(form, e.target.name, ''); });
     let sending = false;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (sending) return;
       const f = form.elements;
       const v = { what: f.what.value, contact_method: f.contact_method.value, contact: f.contact.value, name: f.name.value,
-        consent: f.consent.checked, website: f.website.value, source: form.dataset.source,
+        website: f.website.value, source: form.dataset.source,
         category: f.category.value, product_slug: f.product_slug.value, price_usd: f.price_usd.value };
       const { body, errors } = buildLead(v);
-      for (const k of ['what', 'contact', 'consent']) setErr(form, k, errors && errors[k]);
-      if (errors) { const first = ['what', 'contact', 'consent'].find((k) => errors[k]); (first === 'consent' ? f.consent : f[first]).focus(); return; }
+      for (const k of ['what', 'contact']) setErr(form, k, errors && errors[k]);
+      if (errors) { const first = ['what', 'contact'].find((k) => errors[k]); f[first].focus(); return; }
       sending = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
       out.replaceChildren(el('p', null, t('lead_sending')));
       const r = await sendLead(body);
