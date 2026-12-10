@@ -99,14 +99,15 @@ ${pg.path === '404.html' ? '' : `<link rel="alternate" hreflang="ru" href="${alt
 <link rel="alternate" hreflang="x-default" href="${alt('ru')}">
 `}<link rel="stylesheet" href="${L.asset('assets/css/site.css')}?v=${VERSION}">
 <link rel="icon" href="${L.asset('assets/img/favicon.svg')}" type="image/svg+xml">
+<script src="${L.asset('assets/js/early.js')}?v=${VERSION}"></script>
 <script type="module" src="${L.asset('assets/js/app.js')}?v=${VERSION}"></script>
 </head>
 <body data-page="${pg.page}"${pg.cat ? ` data-cat="${pg.cat}"` : ''}>
 <a class="skip" href="#main">${T('Перейти к содержанию', 'Skip to content')}</a>
-<div class="demo-banner" role="note"><strong>${T('ДЕМО', 'DEMO <span lang="ru">(ДЕМО)</span>')}</strong> · ${T('Магазин работает в демонстрационном режиме: цены — ориентир, оплата не списывается, данные не собираются.', 'This store runs in demo mode: prices are estimates, no payment is taken, no personal data is collected.')} <a href="${L.href('legal.html')}">${T('Подробнее', 'Learn more')}</a> ${L.fn(1)}</div>
+<section class="demo-banner" aria-label="${T('Демо-режим', 'Demo mode')}"><strong>${T('ДЕМО', 'DEMO <span lang="ru">(ДЕМО)</span>')}</strong> · ${T('Магазин работает в демонстрационном режиме: цены — ориентир, оплата не списывается, данные не собираются.', 'This store runs in demo mode: prices are estimates, no payment is taken, no personal data is collected.')} <a href="${L.href('legal.html')}">${T('Подробнее о демо-режиме', 'More about demo mode')}</a> ${L.fn(1)}</section>
 <header class="site-header">
 <div class="wrap header-row">
-<a class="logo" href="${L.href('index.html')}" aria-label="${T('RUUSA — на главную', 'RUUSA — home')}"><span class="logo-tag" aria-hidden="true">RU✈US</span><span class="logo-text">RUUSA</span></a>
+<a class="logo" href="${L.href('index.html')}"><span class="logo-tag" aria-hidden="true">RU✈US</span><span class="logo-text">RUUSA</span><span class="visually-hidden">${T(' — на главную', ' — home')}</span></a>
 <button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav" hidden>${T('Меню', 'Menu')}</button>
 <nav id="site-nav" class="site-nav" aria-label="${T('Основное меню', 'Main menu')}">
 <ul>${nav}<li><a href="${L.href('favorites.html')}"${navKey === 'favorites' ? ' aria-current="page"' : ''}>♡ ${T('Избранное', 'Saved')}<span data-fav-count></span></a></li></ul>

@@ -1,19 +1,8 @@
 // RUUSA · точка входа. Общие функции всех страниц + модуль страницы по <body data-page>.
 import { $, $$, VERSION, initFx, updateFavCount, renderCoreStatus, t } from './core.js';
 
-document.documentElement.classList.add('js');
-
-// Меню на узких экранах (без JS меню просто раскрыто).
-const btn = $('[data-menu-toggle]');
-const nav = $('#site-nav');
-if (btn && nav) {
-  btn.hidden = false;
-  btn.addEventListener('click', () => {
-    const open = btn.getAttribute('aria-expanded') !== 'true';
-    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-    nav.classList.toggle('open', open);
-  });
-}
+document.documentElement.classList.add('js'); // дублирует early.js на случай, если он не загрузился
+// Меню на узких экранах обслуживает early.js (делегирование клика, до загрузки модулей — без сдвига шапки).
 
 // Переключатель языка сохраняет параметры и якорь текущей страницы.
 for (const a of $$('[data-lang-switch]')) {

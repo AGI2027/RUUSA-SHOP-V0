@@ -49,8 +49,9 @@ main:focus { outline: none; }
 .bv-link { border: 1px solid rgba(246, 243, 236, .5); }
 .menu-btn { margin-left: auto; background: transparent; color: var(--paper); border: 2px solid var(--paper); border-radius: 6px; padding: .35rem .8rem; font: inherit; min-height: 44px; cursor: pointer; }
 @media (max-width: 860px) {
-  .js .menu-btn:not([hidden]) ~ .site-nav { display: none; flex-basis: 100%; }
-  .js .menu-btn:not([hidden]) ~ .site-nav.open { display: flex; flex-direction: column; align-items: stretch; }
+  .js .menu-btn[hidden] { display: inline-block; } /* early.js снимает hidden на DOMContentLoaded; без сдвига шапки */
+  .js .site-nav { display: none; flex-basis: 100%; }
+  .js .site-nav.open { display: flex; flex-direction: column; align-items: stretch; }
   .js .site-nav.open ul { flex-direction: column; }
   .js .site-nav.open a { display: block; padding: .6rem .5rem; }
 }
@@ -225,12 +226,13 @@ thead th { background: var(--ink); color: var(--paper); }
 .calc-out { background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius); padding: 0 1rem 1rem; }
 .calc-out h2 { margin-top: 1rem; }
 .calc-out.locked { border-color: var(--ok); }
+.product[data-product] { min-height: calc(100vh - 10rem); } /* резерв под карточку, которую рисует JS (CLS) */
 .out-dl { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; margin: .5rem 0; }
 .out-dl dt { color: var(--muted); }
 .out-dl dd { margin: 0; text-align: right; font-family: var(--mono); }
-.out-dl .sep { grid-column: 1 / -1; border-top: 1px dashed var(--ink); height: 0; margin: .2rem 0; }
+.out-dl .sep-top { border-top: 1px dashed var(--ink); padding-top: .3rem; margin-top: .2rem; }
 .out-dl .strong { color: var(--ink); font-weight: 700; }
-@media (max-width: 380px) { .out-dl { grid-template-columns: 1fr; } .out-dl dd { text-align: left; margin-bottom: .3rem; } }
+@media (max-width: 380px) { .out-dl { grid-template-columns: 1fr; } .out-dl dd { text-align: left; margin-bottom: .3rem; } .out-dl dd.sep-top { border-top: 0; padding-top: 0; margin-top: 0; } }
 .lockbox { border: 2px solid var(--ok); background: #EAF4EE; border-radius: var(--radius); padding: .6rem 1rem; margin-top: .8rem; }
 .lockbox.err, .msg-err { border: 2px solid var(--cta); background: var(--warn-bg); border-radius: var(--radius); padding: .6rem 1rem; margin-top: .8rem; }
 .msg-ok { border: 2px solid var(--ok); background: #EAF4EE; border-radius: var(--radius); padding: .6rem 1rem; margin-top: .8rem; }
@@ -305,3 +307,14 @@ thead th { background: var(--ink); color: var(--paper); }
   .site-nav a { padding: .4rem .42rem; font-size: .94rem; white-space: nowrap; }
   .nav-aux a { font-size: .86rem; }
 }
+/* Резерв места под блоки, которые дорисовывает JS (снижение CLS; без JS резерв не применяется) */
+.js [data-summary] { min-height: 290px; }
+.js .boarding[data-flight] { min-height: 300px; }
+.js [data-meters] { min-height: 96px; }
+.js [data-denoms] { min-height: 170px; }
+@media (max-width: 480px) {
+  .js .boarding[data-flight] { min-height: 500px; }
+  .js [data-meters] { min-height: 250px; }
+  .js [data-denoms] { min-height: 430px; }
+}
+@media (max-width: 380px) { .js [data-summary] { min-height: 700px; } }

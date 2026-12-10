@@ -231,7 +231,7 @@ ${faqItems(L).slice(0, 5).map(faqHtml).join('\n')}
 </ul></section>
 <section aria-labelledby="ex-h"><h2 id="ex-h">${T('Пример: часы за $200', 'Example: a $200 watch')}</h2>
 <p>${T('Иллюстрация с округлёнными цифрами (курс 82,80 ₽/$). Тарифы посредников разные — это типовой порядок величин, а не предложение конкретной компании.', 'An illustration with rounded numbers (rate 82.80 RUB/$). Forwarder rates vary; this is a typical order of magnitude, not any company’s offer.')} ${L.fn(2)}</p>
-<div class="table-wrap"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="${T('Сравнение маршрутов покупки', 'Comparing purchase routes')}"><table>
 <caption>${T('Сравнение маршрутов покупки (ориентир, ДЕМО)', 'Comparing purchase routes (estimate, DEMO)')}</caption>
 <thead><tr><th scope="col">${T('Маршрут', 'Route')}</th><th scope="col">${T('Как считается', 'How it’s calculated')}</th><th scope="col">${T('Итого ≈', 'Total ≈')}</th></tr></thead>
 <tbody>
@@ -430,7 +430,7 @@ ${noscriptList(L, catalog.items)}`;
 <div class="meters" data-meters></div></section>
 <section aria-labelledby="q-h"><h2 id="q-h">${T('Очередь рейса', 'Flight queue')} <span class="tag">${T('пример', 'example')}</span></h2>
 <p class="small muted">${T('Обезличенный пример: без псевдонимов и цен. Предоплаченные заказы грузятся первыми.', 'An anonymized example: no aliases or prices. Prepaid orders load first.')}</p>
-<div class="table-wrap"><table><caption class="visually-hidden">${T('Пример очереди', 'Example queue')}</caption>
+<div class="table-wrap" tabindex="0" role="region" aria-label="${T('Пример очереди', 'Example queue')}"><table><caption class="visually-hidden">${T('Пример очереди', 'Example queue')}</caption>
 <thead><tr><th scope="col">#</th><th scope="col">${T('Категория', 'Category')}</th><th scope="col">${T('Вес', 'Weight')}</th><th scope="col">${T('Объём', 'Volume')}</th><th scope="col">${T('Статус', 'Status')}</th></tr></thead>
 <tbody>
 ${[['Парфюмерия', 'Fragrance', '0,4', '0.4', '0,7', '0.7', 'предоплачен', 'prepaid'], ['Часы', 'Watches', '0,35', '0.35', '1,2', '1.2', 'предоплачен', 'prepaid'], ['Косметика', 'Cosmetics', '0,8', '0.8', '2,1', '2.1', 'предоплачен', 'prepaid'], ['Гаджеты', 'Gadgets', '0,5', '0.5', '1,8', '1.8', 'принят клиентом', 'accepted'], ['Одежда и обувь', 'Apparel', '1,6', '1.6', '12,0', '12.0', 'рассчитан', 'quoted']].map((r, i) => `<tr><td>${i + 1}</td><td>${T(r[0], r[1])}</td><td>${T(r[2], r[3])} ${T('кг', 'kg')}</td><td>${T(r[4], r[5])} ${T('л', 'L')}</td><td>${T(r[6], r[7])}</td></tr>`).join('\n')}
@@ -650,7 +650,7 @@ function legalBody(L) {
 <li>${T('Страницы закрыты от индексации (meta robots noindex). GitHub Pages не позволяет задавать заголовки, поэтому защита от встраивания во фреймы недоступна — это принятое ограничение ДЕМО.', 'Pages are excluded from indexing (meta robots noindex). GitHub Pages doesn’t allow custom headers, so frame-embedding protection isn’t available; this is an accepted demo limitation.')}</li>
 </ul></section>
 <section aria-labelledby="fns-h"><h2 id="fns-h">${T('Все сноски с пояснениями', 'All footnotes explained')}</h2>
-<div class="table-wrap"><table class="fn-table">
+<div class="table-wrap" tabindex="0" role="region" aria-label="${T('Сноски *1–*15', 'Footnotes *1–*15')}"><table class="fn-table">
 <caption class="visually-hidden">${T('Сноски *1–*15', 'Footnotes *1–*15')}</caption>
 <thead><tr><th scope="col">№</th><th scope="col">${T('Сноска', 'Footnote')}</th><th scope="col">${T('Пояснение', 'Explanation')}</th></tr></thead>
 <tbody>

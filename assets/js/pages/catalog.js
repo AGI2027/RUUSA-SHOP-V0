@@ -1,5 +1,5 @@
 // Каталог: хаб (все товары, фильтр по категории, состояние в #hash) и страницы категорий.
-import { $, el, t, field, loadCatalog, onFx, itemPrice, card, compareList, pageUrl, append } from '../core.js';
+import { $, el, t, field, loadCatalog, onFx, fxState, itemPrice, card, compareList, pageUrl, append } from '../core.js';
 
 export function renderCompareBar(list = compareList()) {
   const bar = $('[data-compare-bar]');
@@ -20,7 +20,7 @@ export default async function () {
 
   if (!form) { // категория без фильтров (сертификаты)
     const draw = () => grid.replaceChildren(...base.map((it) => card(it)));
-    onFx(draw); draw();
+    onFxChange(draw);
     return;
   }
 
@@ -82,7 +82,14 @@ export default async function () {
   form.addEventListener('change', draw);
   form.addEventListener('submit', (e) => { e.preventDefault(); draw(); });
   form.addEventListener('reset', () => setTimeout(draw, 0));
-  onFx(draw);
-  draw();
+  onFxChange(draw);
   renderCompareBar();
+}
+
+// Перерисовка сетки только при смене курса (а не на каждое обновление статуса курса) и один раз при старте:
+// раньше сетка из ~120 карточек строилась 2–3 раза подряд (TBT на мобильных).
+function onFxChange(draw) {
+  let last;
+  onFx((s) => { if (s.usd_rub !== last) { last = s.usd_rub; draw(); } });
+  if (last === undefined) { last = fxState.usd_rub; draw(); }
 }

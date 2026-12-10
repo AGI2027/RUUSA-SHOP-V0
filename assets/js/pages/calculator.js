@@ -21,10 +21,13 @@ export const parseNum = (v) => {
 
 export function outList(rows) {
   const dl = el('dl', { class: 'out-dl' });
+  let sep = false; // разделитель — рамкой у следующей пары dt/dd (в <dl> допустимы только dt/dd/div-группы)
   for (const r of rows) {
-    if (r === 'sep') { dl.append(el('div', { class: 'sep', role: 'presentation' })); continue; }
+    if (r === 'sep') { sep = true; continue; }
     const [a, b, cls] = r;
-    dl.append(el('dt', cls ? { class: cls } : null, a), el('dd', cls ? { class: cls } : null, b));
+    const c = [cls, sep ? 'sep-top' : ''].filter(Boolean).join(' ');
+    sep = false;
+    dl.append(el('dt', c ? { class: c } : null, a), el('dd', c ? { class: c } : null, b));
   }
   return dl;
 }

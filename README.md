@@ -59,6 +59,8 @@ bash scripts/check.sh           # все проверки CI (включая bui
 python3 -m http.server -d ..    # локально: http://localhost:8000/RUUSA-SHOP-V0/
 ```
 
+E2E по живому стенду и аудит (Lighthouse, axe-core, CLS) — вручную, вне CI: `tests/e2e/README.md`, `tests/audit/README.md`. Отчёт Pass 5 — `docs/QA-REPORT-PASS5.md`.
+
 Правки текстов — в `scripts/pages.mjs` (HTML) и `assets/js/i18n.js` (интерфейс JS), затем `node scripts/build.mjs`.
 Данные каталога меняются только скриптами, которые сохраняют allowlist публичных полей.
 
