@@ -35,6 +35,15 @@ test('lead API host is one constant mirrored in CSP; consent is a note, not a ch
     assert.ok(h.includes(txt), f);
     assert.match(h, /class="consent-note"><span aria-hidden="true">✅<\/span>[^<]*<a href="[^"]*legal\.html#pd">/, f);
   }
-  assert.ok(read('legal.html').includes('/delete_my_data'));
-  assert.ok(read('en/legal.html').includes('/delete_my_data'));
+  assert.ok(read('legal.html').includes('Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. ✅'));
+  assert.ok(read('en/legal.html').includes('Our company does not store your personal data or share it with third parties. ✅'));
+  for (const f of ['legal.html', 'en/legal.html']) assert.ok(!read(f).includes('/delete_my_data'), f);
+});
+
+test('search engine verification meta on home pages', () => {
+  for (const f of ['index.html', 'en/index.html']) {
+    const h = read(f);
+    assert.ok(h.includes('<meta name="google-site-verification" content="t4rqd8su1_i8IIQq07QUH1QCUPhUZCHlAaZtC27Poxg" />'), f);
+    assert.ok(h.includes('<meta name="yandex-verification" content="e0171ae09e9485e3" />'), f);
+  }
 });

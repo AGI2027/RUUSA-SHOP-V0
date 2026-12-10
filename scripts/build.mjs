@@ -130,6 +130,7 @@ const NAV = [
 
 const pageUrlAbs = (lang, path) => (lang === 'en' ? SITE + 'en/' : SITE) + (path === 'index.html' ? '' : path.replace(/index\.html$/, ''));
 
+const SITE_VERIFY = '<meta name="google-site-verification" content="t4rqd8su1_i8IIQq07QUH1QCUPhUZCHlAaZtC27Poxg" />\n<meta name="yandex-verification" content="e0171ae09e9485e3" />\n';
 const LASTMOD = catalog.fx.effective_date;
 function jsonLd(L, url) {
   const data = { '@context': 'https://schema.org', '@graph': [
@@ -189,7 +190,7 @@ ${pg.path === '404.html' ? '' : `<link rel="alternate" hreflang="ru" href="${alt
 <link rel="alternate" hreflang="x-default" href="${alt('ru')}">
 `}<link rel="stylesheet" href="${L.asset('assets/css/site.css')}?v=${VERSION}">
 <link rel="icon" href="${L.asset('assets/img/favicon.svg')}" type="image/svg+xml">
-${pg.path === 'index.html' ? jsonLd(L, canonical) : ''}<script src="${L.asset('assets/js/early.js')}?v=${VERSION}"></script>
+${pg.path === 'index.html' ? SITE_VERIFY + jsonLd(L, canonical) : ''}<script src="${L.asset('assets/js/early.js')}?v=${VERSION}"></script>
 <script type="module" src="${L.asset('assets/js/app.js')}?v=${VERSION}"></script>
 </head>
 <body data-page="${pg.page}" data-key="${key}"${pg.cat ? ` data-cat="${pg.cat}"` : ''}>
