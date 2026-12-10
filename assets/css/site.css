@@ -289,3 +289,9 @@ thead th { background: var(--ink); color: var(--paper); }
 /* stepper: номер шага отдельной строкой; программный фокус заголовков без рамки */
 .stepper .n { display: block; font-weight: 700; margin-bottom: 2px; }
 [tabindex="-1"]:focus:not(:focus-visible), h2[tabindex="-1"]:focus { outline: none; }
+/* Pass 3 QA: внутренние отступы карточки рейса (JS рендерит p.bp-route + dl.bp-grid прямо в .bp-card) */
+.bp-card { display: block; padding: 1rem 1.2rem; }
+.bp-grid { display: grid; grid-template-columns: max-content 1fr; gap: .35rem 1rem; margin: .6rem 0; }
+.bp-grid dt { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; align-self: center; }
+.bp-grid dd { margin: 0; font-weight: 700; }
+@media (max-width: 480px) { .bp-grid { grid-template-columns: 1fr; } .bp-grid dd { margin-bottom: .4rem; } }
