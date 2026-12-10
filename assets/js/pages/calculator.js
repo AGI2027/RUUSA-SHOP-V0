@@ -1,9 +1,7 @@
-// Калькулятор: локальный расчёт (half-up до копейки), фиксация на 48 ч через POST /quote.
-import {
-  $, el, t, loadCatalog, onFx, fxState, canFix, rub, usd, fxFmt, dateFmt, num, fnRef, api, apiErrorText, mskFmt,
-  pageUrl, field, append,
-} from '../core.js';
-import { quote, boundsErrors, isGolden, volumetricKg, chargeableKg, kToFixed } from '../money.js';
+// Калькулятор: локальный расчёт (half-up до копейки) → кнопка «Оставить заявку» с price_usd и категорией.
+import { $, el, t, loadCatalog, onFx, fxState, rub, rub0, usd, fxFmt, dateFmt, num, field } from '../core.js';
+import { quote, boundsErrors, isGolden, volumetricKg, chargeableKg, kToNumber } from '../money.js';
+import { prefillLead } from '../lead.js';
 
 export function cleanUrl(raw) {
   const s = String(raw || '').trim();
@@ -35,9 +33,7 @@ export function outList(rows) {
 export default async function () {
   const form = $('[data-calc]');
   const out = $('[data-calc-out]');
-  const lockOut = $('[data-lock-out]');
-  const lockBtn = $('[data-lock]');
-  const toPre = $('[data-to-preorder]');
+  const leadBtn = $('[data-calc-lead]');
   const mode = $('[data-calc-mode]');
   const hint = $('[data-markup-hint]');
   const c = await loadCatalog();
@@ -63,31 +59,29 @@ export default async function () {
     hint.textContent = t('markup_hint', { m, range: cat.markup_min === cat.markup_max ? cat.markup_min + '%' : `${cat.markup_min}–${cat.markup_max}%` });
     const usdS = parseNum(f.usd.value);
     out.replaceChildren(); current = null;
-    mode.textContent = t('preliminary'); mode.classList.remove('locked');
-    $('.calc-out').classList.remove('locked');
+    mode.textContent = t('preliminary');
     if (!usdS || boundsErrors({ priceUsd: usdS }).length) {
       setErr('usd', t('err_usd_bounds'));
-      lockBtn.disabled = true; toPre.setAttribute('aria-disabled', 'true'); toPre.removeAttribute('href');
       return;
     }
     setErr('usd', '');
     const u = cleanUrl(f.url.value);
-    if (!fxState.usd_rub) { out.append(el('p', null, t('fx_none'))); lockBtn.disabled = true; return; }
+    if (!fxState.usd_rub) { out.append(el('p', null, t('fx_none'))); current = { usd: usdS, cat: cat.slug, m, q: null, url: u.url || '' }; return; }
     const q = quote(usdS, fxState.usd_rub, m);
-    current = { usd: usdS, cat: cat.slug, m, q };
+    current = { usd: usdS, cat: cat.slug, m, q, url: u.url || '' };
     const rows = [
       [t('o_usd'), usd(usdS)],
-      [[t('o_fx', { date: dateFmt(fxState.date) }), ' ', fnRef(12)], fxFmt(fxState.usd_rub) + ' ₽/$'],
+      [t('o_fx', { date: dateFmt(fxState.date) }), fxFmt(fxState.usd_rub) + ' ₽/$'],
       [t('o_us_rub'), rub(q.usdInRubK)],
       [t('o_work', { m, cat: field(cat, 'title') }), rub(q.serviceK)],
       'sep',
-      [[t('o_total'), ' ', fnRef(2)], rub(q.goodsK), 'strong'],
-      [t('o_prepay'), rub(q.prepayK), 'strong'],
+      [t('o_total'), t('price_from', { r: rub0(Math.round(kToNumber(q.goodsK))) }), 'strong'],
+      [t('o_prepay'), rub(q.prepayK)],
       [t('o_balance'), rub(q.balanceK)],
-      [[t('o_delivery'), ' ', fnRef(15)], t('o_delivery_v')],
+      [t('o_delivery'), t('o_delivery_v')],
     ];
     out.append(outList(rows));
-    out.append(el('p', { class: 'small' }, t('excl_a'), ' ', fnRef(15), t('excl_b'), ' ', fnRef(4), t('excl_c')));
+    out.append(el('p', { class: 'small' }, t('price_exact')));
     if (u.error) out.append(el('p', { class: 'error' }, t(u.error)));
     else if (u.host) out.append(el('p', { class: 'small' }, t('url_host', { host: u.host })));
 
@@ -108,47 +102,22 @@ export default async function () {
       ]));
     } else { dimErr.hidden = true; }
 
-    lockBtn.disabled = !canFix();
-    if (!canFix()) out.append(el('p', { class: 'small' }, t('lock_unavailable')));
-    const p = new URLSearchParams({ cat: cat.slug, usd: usdS });
-    if (u.url) p.set('url', u.url);
-    toPre.href = pageUrl('preorder.html?' + p.toString());
-    toPre.removeAttribute('aria-disabled');
   }
 
   let timer;
-  form.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(() => { compute(); lockOut.replaceChildren(); }, 300); });
+  form.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(compute, 300); });
   form.addEventListener('change', () => { compute(); });
   form.addEventListener('submit', (e) => e.preventDefault());
   onFx(compute);
   compute();
 
-  lockBtn.addEventListener('click', async () => {
-    if (!current || lockBtn.disabled) return;
-    lockBtn.disabled = true;
-    lockOut.replaceChildren(el('p', null, t('locking')));
-    try {
-      const r = await api('/quote', { method: 'POST', body: { price_usd: current.usd, category: current.cat, markup_pct: current.m } });
-      if (!r || typeof r.goods_price_rub !== 'string') throw new Error('shape');
-      const box = el('div', { class: 'lockbox' });
-      append(box, [
-        el('p', null, el('strong', null, '🔒 ' + t('locked_title')), ' ', el('span', { class: 'small' }, t('locked_id', { id: String(r.id || '').slice(0, 8) }))),
-        outList([
-          [t('o_total'), rub(r.goods_price_rub), 'strong'],
-          [t('o_prepay'), rub(r.prepay_rub)],
-          [t('o_balance'), rub(r.balance_rub)],
-          [t('o_fx_short'), fxFmt(r.fx_usd_rub) + ' ₽/$ · ' + dateFmt(r.fx_effective_date)],
-        ]),
-        el('p', null, t('locked_until', { until: mskFmt(r.expires_at) }), ' ', fnRef(12)),
-        r.fx_stale_warning ? el('p', { class: 'error' }, t('fx_stale')) : null,
-        kToFixed(current.q.goodsK) !== r.goods_price_rub ? el('p', { class: 'small' }, t('locked_diff')) : null,
-        el('p', { class: 'small' }, t('locked_next')),
-      ]);
-      lockOut.replaceChildren(box);
-      mode.textContent = t('locked'); mode.classList.add('locked');
-      $('.calc-out').classList.add('locked');
-    } catch (e) {
-      lockOut.replaceChildren(el('p', { class: 'msg-err' }, t('lock_failed'), ' ', apiErrorText(e)));
-    } finally { lockBtn.disabled = !canFix(); }
+  leadBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    compute();
+    if (!current) { f.usd.focus(); return; }
+    const cat = c.categories.find((x) => x.slug === current.cat);
+    const r = current.q ? t('price_from', { r: rub0(Math.round(kToNumber(current.q.goodsK))) }) : '—';
+    prefillLead({ what: t('calc_lead_what', { usd: usd(current.usd), cat: field(cat, 'title'), url: current.url ? ', ' + current.url : '', r }),
+      category: current.cat, price_usd: current.usd, source: 'site_calculator' });
   });
 }

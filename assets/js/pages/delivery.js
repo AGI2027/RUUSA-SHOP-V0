@@ -1,5 +1,5 @@
 // Доставка по РФ: расчётный вес и ориентир СДЭК (ПВЗ/курьер) через /delivery/estimate, локальный запасной расчёт.
-import { $, el, t, num, rub0, api, apiErrorText, append, fnRef } from '../core.js';
+import { $, el, t, num, rub0, api, apiErrorText, append } from '../core.js';
 import { volumetricKg, chargeableKg, demoDelivery } from '../money.js';
 import { parseNum, outList } from './calculator.js';
 
@@ -31,8 +31,8 @@ export default function () {
       ul.append(el('li', null, el('strong', null, (o.service === 'courier' ? t('d_courier') : t('d_pvz'))),
         ' — ', rub0(o.price_rub), ' · ', t('d_days')));
     }
-    ul.append(el('li', null, el('strong', null, t('d_avito')), ' — ', t('d_avito_v'), ' ', fnRef(14)));
-    dOut.replaceChildren(ul, el('p', { class: 'small' }, source, ' ', fnRef(15)));
+    ul.append(el('li', null, el('strong', null, t('d_avito')), ' — ', t('d_avito_v')));
+    dOut.replaceChildren(ul, el('p', { class: 'small' }, source));
   }
   form.addEventListener('input', weights);
   form.addEventListener('submit', async (e) => {
@@ -49,7 +49,7 @@ export default function () {
         t('d_src_api', { billed: num(res.billed_kg ?? res.chargeable_kg, 1) }));
     } catch (e2) {
       const local = demoDelivery(r.kg, r.dims, f.zone.value);
-      options(local.pvz == null ? [] : [{ service: 'pvz', price_rub: local.pvz }, { service: 'courier', price_rub: local.courier }], t('d_src_local') + ' ' + (e2 instanceof Error && e2.message === 'shape' ? '' : apiErrorText(e2)));
+      options(local.pvz == null ? [] : [{ service: 'pvz', price_rub: local.pvz }, { service: 'courier', price_rub: local.courier }], t('d_src_local') + ' ' + (e2 && e2.message === 'shape' ? '' : apiErrorText(e2)));
     } finally { btn.disabled = false; }
   });
   weights();

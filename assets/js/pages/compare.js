@@ -21,7 +21,6 @@ export default async function () {
       [t('sp_battery'), (it) => t('battery_' + it.battery)],
       [t('sp_trunk'), (it) => (it.trunk_score != null ? num(it.trunk_score, 1) : '—')],
       [t('sp_golden'), (it) => (it.golden_zone ? t('yes') : t('no'))],
-      [t('sp_fits'), (it) => (it.not_in_trunk ? t('no') : t('yes'))],
     ];
     const rm = (slug) => { store.set('compare', compareList().filter((s) => s !== slug)); draw(); };
     const head = el('tr', null, el('th', { scope: 'col' }, t('cmp_param')), ...list.map((it) => el('th', { scope: 'col' },

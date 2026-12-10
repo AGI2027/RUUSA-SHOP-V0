@@ -14,7 +14,7 @@ export const PREPAY_SHARE_PCT = 50;
 /** Десятичная строка/число → BigInt в единицах 10^-scale. Принимает «199,99» и «199.99». */
 export function toScaled(value, scale) {
   let s = String(value).trim().replace(',', '.').replace(/\s+/g, '');
-  if (!/^\d+(\.\d+)?$/.test(s)) throw new RangeError('not a positive decimal: ' + value);
+  if (!/^\d+(\.\d+)?$/.test(s)) throw new RangeError('expected decimal: ' + value);
   let [i, f = ''] = s.split('.');
   if (f.length > scale) {
     // округление half-up лишних знаков

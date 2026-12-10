@@ -1,7 +1,7 @@
 {
- "label": "ДЕМО · пример",
- "note_ru": "Демонстрационные коды: содержат цифры 0 и 1, которых нет в боевых кодах, поэтому не пересекаются с реальными заказами. Даты условные.",
- "note_en": "Demo codes contain the digits 0 and 1, which never appear in live codes, so they cannot collide with real orders. Dates are fictional.",
+ "label": "Пример",
+ "note_ru": "Примеры показывают, как выглядит путь заказа от заявки до вручения.",
+ "note_en": "These examples show an order’s journey from request to handover.",
  "flow": [
   "new",
   "quoted",
@@ -19,10 +19,10 @@
   "new": "Новая заявка",
   "quoted": "Рассчитан",
   "accepted": "Принят клиентом",
-  "prepaid": "Предоплата 50% (ДЕМО)",
+  "prepaid": "Оплачено 50%",
   "bought": "Выкуплен в США",
   "in_transit": "В пути (рейс)",
-  "customs": "Таможня",
+  "customs": "Оформление ввоза",
   "in_moscow": "В Москве",
   "delivery_paid": "Доставка оплачена",
   "shipped": "Передан перевозчику",
@@ -32,10 +32,10 @@
   "new": "New request",
   "quoted": "Quoted",
   "accepted": "Accepted",
-  "prepaid": "50% prepaid (DEMO)",
+  "prepaid": "50% paid",
   "bought": "Purchased in the US",
   "in_transit": "In transit (flight)",
-  "customs": "Customs",
+  "customs": "Import clearance",
   "in_moscow": "In Moscow",
   "delivery_paid": "Delivery paid",
   "shipped": "Shipped",
@@ -64,8 +64,8 @@
      "code": "quoted",
      "text_ru": "Рассчитан",
      "text_en": "Quoted",
-     "note_ru": "Расчёт по курсу ЦБ зафиксирован на 48 часов.",
-     "note_en": "Quote locked at the Bank of Russia rate for 48 hours.",
+     "note_ru": "Менеджер рассчитал стоимость по курсу ЦБ.",
+     "note_en": "The manager priced the order at the Bank of Russia rate.",
      "at": "2026-12-01T09:06:00Z"
     },
     {
@@ -78,10 +78,10 @@
     },
     {
      "code": "prepaid",
-     "text_ru": "Предоплата 50% (ДЕМО)",
-     "text_en": "50% prepaid (DEMO)",
-     "note_ru": "Демо-оплата 50%: деньги не списывались.",
-     "note_en": "50% demo payment: no money was charged.",
+     "text_ru": "Оплачено 50%",
+     "text_en": "50% paid",
+     "note_ru": "Первая часть оплаты получена — 50%.",
+     "note_en": "First payment of 50% received.",
      "at": "2026-12-01T12:18:00Z"
     },
     {
@@ -124,8 +124,8 @@
      "code": "quoted",
      "text_ru": "Рассчитан",
      "text_en": "Quoted",
-     "note_ru": "Расчёт по курсу ЦБ зафиксирован на 48 часов.",
-     "note_en": "Quote locked at the Bank of Russia rate for 48 hours.",
+     "note_ru": "Менеджер рассчитал стоимость по курсу ЦБ.",
+     "note_en": "The manager priced the order at the Bank of Russia rate.",
      "at": "2026-11-18T10:06:00Z"
     },
     {
@@ -138,10 +138,10 @@
     },
     {
      "code": "prepaid",
-     "text_ru": "Предоплата 50% (ДЕМО)",
-     "text_en": "50% prepaid (DEMO)",
-     "note_ru": "Демо-оплата 50%: деньги не списывались.",
-     "note_en": "50% demo payment: no money was charged.",
+     "text_ru": "Оплачено 50%",
+     "text_en": "50% paid",
+     "note_ru": "Первая часть оплаты получена — 50%.",
+     "note_en": "First payment of 50% received.",
      "at": "2026-11-18T15:24:00Z"
     },
     {
@@ -162,10 +162,10 @@
     },
     {
      "code": "customs",
-     "text_ru": "Таможня",
-     "text_en": "Customs",
-     "note_ru": "Прохождение таможенного контроля (пример).",
-     "note_en": "Customs clearance (example).",
+     "text_ru": "Оформление ввоза",
+     "text_en": "Import clearance",
+     "note_ru": "Оформление ввоза (пример).",
+     "note_en": "Import clearance (example).",
      "at": "2026-11-26T05:24:00Z"
     },
     {
@@ -200,8 +200,8 @@
      "code": "quoted",
      "text_ru": "Рассчитан",
      "text_en": "Quoted",
-     "note_ru": "Расчёт по курсу ЦБ зафиксирован на 48 часов.",
-     "note_en": "Quote locked at the Bank of Russia rate for 48 hours.",
+     "note_ru": "Менеджер рассчитал стоимость по курсу ЦБ.",
+     "note_en": "The manager priced the order at the Bank of Russia rate.",
      "at": "2026-11-02T08:06:00Z"
     },
     {
@@ -214,10 +214,10 @@
     },
     {
      "code": "prepaid",
-     "text_ru": "Предоплата 50% (ДЕМО)",
-     "text_en": "50% prepaid (DEMO)",
-     "note_ru": "Демо-оплата 50%: деньги не списывались.",
-     "note_en": "50% demo payment: no money was charged.",
+     "text_ru": "Оплачено 50%",
+     "text_en": "50% paid",
+     "note_ru": "Первая часть оплаты получена — 50%.",
+     "note_en": "First payment of 50% received.",
      "at": "2026-11-02T10:18:00Z"
     },
     {
@@ -238,10 +238,10 @@
     },
     {
      "code": "customs",
-     "text_ru": "Таможня",
-     "text_en": "Customs",
-     "note_ru": "Прохождение таможенного контроля (пример).",
-     "note_en": "Customs clearance (example).",
+     "text_ru": "Оформление ввоза",
+     "text_en": "Import clearance",
+     "note_ru": "Оформление ввоза (пример).",
+     "note_en": "Import clearance (example).",
      "at": "2026-11-08T22:18:00Z"
     },
     {
@@ -256,8 +256,8 @@
      "code": "delivery_paid",
      "text_ru": "Доставка оплачена",
      "text_en": "Delivery paid",
-     "note_ru": "Остаток и доставка по РФ оплачены (ДЕМО).",
-     "note_en": "Balance and Russian shipping paid (DEMO).",
+     "note_ru": "Вторая часть оплаты и доставка по РФ оплачены.",
+     "note_en": "Second payment and Russian shipping paid.",
      "at": "2026-11-11T04:18:00Z"
     },
     {

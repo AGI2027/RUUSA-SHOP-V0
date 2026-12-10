@@ -1,5 +1,5 @@
 // Рейсы: ближайший вылет (API), загрузка чемодана (meter + текст), пример следующих рейсов.
-import { $, el, t, apiGet, dateFmt, ymdAdd, num, append, fnRef } from '../core.js';
+import { $, el, t, apiGet, dateFmt, ymdAdd, num, append } from '../core.js';
 import { CUTOFF_DAYS } from './product.js';
 
 const CAP = { kg: 41.4, l: 157.5, ml: 2000 };
@@ -34,7 +34,7 @@ export default async function () {
       el('dt', null, t('fl_depart')), el('dd', null, D(f.depart_date), ' ', el('span', { class: 'tag' }, t('fl_cond'))),
       el('dt', null, t('fl_cutoff')), el('dd', null, D(cut), ' ', el('span', { class: 'tag' }, t('fl_assumption'))),
       el('dt', null, t('fl_moscow')), el('dd', null, '≈ ' + D(msk)),
-      el('dt', null, t('fl_cdek')), el('dd', null, t('fl_cdek_v'), ' ', fnRef(15))),
+      el('dt', null, t('fl_cdek')), el('dd', null, t('fl_cdek_v'))),
     el('p', { class: 'small muted' }, live ? t('fl_live') : t('fl_fallback')),
   ]);
   meters.replaceChildren(

@@ -37,7 +37,7 @@ export default async function () {
   function state() {
     const f = form.elements;
     return { q: f.q.value.trim().toLowerCase(), cat: f.cat ? f.cat.value : '', min: Number(f.min.value) || 0,
-      max: Number(f.max.value) || 0, sort: f.sort.value, golden: f.golden.checked, dry: f.dry.checked, fits: f.fits.checked };
+      max: Number(f.max.value) || 0, sort: f.sort.value, golden: f.golden.checked, dry: f.dry.checked };
   }
   const priceOf = (it) => {
     if (it.sale_mode === 'certificate') return it.price_rub_ref;
@@ -50,7 +50,6 @@ export default async function () {
       if (s.cat && it.cat !== s.cat) return false;
       if (s.golden && !it.golden_zone) return false;
       if (s.dry && it.liquid_ml > 0) return false;
-      if (s.fits && it.not_in_trunk) return false;
       const p = priceOf(it);
       if (s.min && !(p >= s.min)) return false;
       if (s.max && !(p <= s.max)) return false;

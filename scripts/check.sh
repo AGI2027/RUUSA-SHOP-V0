@@ -1,23 +1,28 @@
 #!/usr/bin/env bash
-# Lint & test для демо-сайта RUUSA: ДЕМО-метка, сноски, noindex, CSP, отсутствие внутренних данных,
-# актуальность сборки, unit-тесты расчёта, наполненность каталога, безопасный DOM.
+# Lint & test для сайта RUUSA: демо-ярлык, noindex, CSP, SEO-мета, форма заявки с согласием, отсутствие внутренних данных,
+# актуальность сборки и sitemap, unit-тесты расчёта, наполненность каталога, безопасный DOM.
 set -euo pipefail
 fail=0
 err() { echo "FAIL: $*"; fail=1; }
 
 for f in README.md SECURITY.md NOTICE .gitignore .github/CODEOWNERS index.html en/index.html 404.html robots.txt \
-  scripts/build.mjs scripts/pages.mjs data/catalog.json data/demo-tracks.json tests/pricing.test.mjs; do
+  sitemap.xml assets/img/og.png assets/js/lead.js scripts/build.mjs scripts/pages.mjs data/catalog.json data/demo-tracks.json tests/pricing.test.mjs; do
   [ -e "$f" ] || err "MISSING: $f"
 done
 
-# 1. Каждая HTML-страница: ДЕМО, noindex, data-footnotes, CSP, один h1, ДЕМО в <title>, верный lang
+# 1. Каждая HTML-страница: один демо-ярлык, noindex, CSP, canonical/OG/twitter, один h1, верный lang, без «ДЕМО ·»
 while IFS= read -r f; do
-  grep -q 'ДЕМО' "$f" || err "NO DEMO LABEL: $f"
+  n=$(grep -o 'data-demo-label' "$f" | wc -l); [ "$n" = 1 ] || err "DEMO LABEL COUNT $n: $f"
   grep -q 'noindex' "$f" || err "NO noindex: $f"
-  grep -q 'data-footnotes' "$f" || err "NO FOOTNOTES: $f"
+  grep -Eq 'ДЕМО ·|DEMO ·|class="demo-banner' "$f" && err "DEMO BANNER/PREFIX: $f"
+  grep -Eq 'class="fnref|data-footnotes' "$f" && err "FOOTNOTE MARKERS ON STOREFRONT: $f"
+  grep -q '<link rel="canonical" href="https://agi2027.github.io/RUUSA-SHOP-V0/' "$f" || err "NO CANONICAL: $f"
+  for m in 'og:title' 'og:description' 'og:url' 'og:image' 'twitter:card'; do grep -q "$m" "$f" || err "NO $m: $f"; done
+  grep -q 'https://t.me/ruusa_bot?start=site_' "$f" || err "NO TELEGRAM CTA: $f"
+  grep -q 'connect-src[^;]*https://ruusa-bot.pplx.app' "$f" || err "CSP connect-src lacks ruusa-bot: $f"
   grep -q '<meta name="robots" content="noindex, nofollow, noarchive">' "$f" || err "ROBOTS META: $f"
   grep -q 'http-equiv="Content-Security-Policy"' "$f" || err "NO CSP: $f"
-  grep -Eq '<title>[^<]*(ДЕМО|DEMO)' "$f" || err "NO DEMO IN TITLE: $f"
+  grep -Eq '<title>[^<]*(ДЕМО|DEMO)' "$f" && err "DEMO IN TITLE: $f"
   n=$(grep -o '<h1[ >]' "$f" | wc -l); [ "$n" = 1 ] || err "H1 COUNT $n: $f"
   case "$f" in
     en/*) grep -q '<html lang="en-US"' "$f" || err "LANG en-US: $f" ;;
@@ -26,7 +31,12 @@ while IFS= read -r f; do
   # без инлайн-скриптов и стилей (CSP), без полей персональных данных
   if grep -Eq '<script( [^>]*)?>' "$f" && grep -E '<script' "$f" | grep -vq 'src='; then err "INLINE SCRIPT: $f"; fi
   grep -Eq '<style|[[:space:]]style="' "$f" && err "INLINE STYLE: $f"
-  grep -Eqi 'type="(email|tel|password)"|autocomplete="(email|tel|name|cc-)' "$f" && err "PII FIELD: $f"
+  grep -Eqi 'type="(email|password)"|autocomplete="(email|cc-)' "$f" && err "PII FIELD: $f"
+  # поля контакта — только в форме заявки с обязательным согласием и ссылкой на legal.html#pd
+  if grep -q 'name="contact"' "$f"; then
+    grep -q 'name="consent" required' "$f" || err "LEAD FORM WITHOUT CONSENT: $f"
+    grep -q 'legal.html#pd' "$f" || err "LEAD FORM WITHOUT PD LINK: $f"
+  fi
   grep -q 'serviceWorker' "$f" && err "SERVICE WORKER: $f"
   true
 done < <(git ls-files '*.html')
@@ -41,6 +51,8 @@ if git ls-files | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|\.sqlite3?$'; then err
 if grep -rnE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function\(' assets/js; then err "UNSAFE DOM/EVAL IN assets/js"; fi
 if git ls-files '*.html' '*.css' '*.js' | xargs grep -lE '(src|href)="https?://(cdn|fonts|unpkg|ajax)' 2>/dev/null; then err "EXTERNAL CDN"; fi
 grep -q "credentials: 'omit'" assets/js/core.js || err "fetch must use credentials:'omit'"
+grep -q "credentials: 'omit'" assets/js/lead.js || err "lead fetch must use credentials:'omit'"
+grep -q 'Sitemap: https://agi2027.github.io/RUUSA-SHOP-V0/sitemap.xml' robots.txt || err "robots.txt lacks Sitemap"
 
 # 4. Сборка актуальна (сгенерированные страницы закоммичены)
 node scripts/build.mjs --check || err "BUILD OUTPUT OUT OF DATE: run node scripts/build.mjs"

@@ -30,10 +30,22 @@ export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '
   .replace(/"/g, '&quot;');
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
-  "connect-src 'self' https://ruusashop.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; " +
+  "connect-src 'self' https://ruusashop.pplx.app https://ruusa-bot.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; " +
   "worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'";
 
-const FN = catalog.footnotes; // [{n, ru, en}]
+export const TG = {
+  bot: 'https://t.me/ruusa_bot',
+  channel: 'https://t.me/ruusashop',
+  chat: 'https://t.me/ruusagroup',
+  start: (p) => 'https://t.me/ruusa_bot?start=' + encodeURIComponent(String(p).slice(0, 64)),
+};
+
+// Короткое латинское имя страницы для start=site_<page> и source заявки.
+export function pageKey(pg) {
+  if (pg.path === '404.html') return 'notfound';
+  if (pg.cat) return 'cat_' + pg.cat.replace(/-/g, '_');
+  return pg.page;
+}
 
 function makeL(lang, path) {
   const depth = path.split('/').length - 1;
@@ -42,17 +54,65 @@ function makeL(lang, path) {
   const root = is404 ? SITE : up + (lang === 'en' ? '../' : '');
   const langRoot = is404 ? SITE + (lang === 'en' ? 'en/' : '') : up;
   const L = {
-    lang, path, catalog, VERSION, esc,
+    lang, path, catalog, VERSION, esc, TG,
     T: (ru, en) => (lang === 'en' ? en : ru),
     root, langRoot,
     href: (p) => langRoot + p,
     asset: (p) => root + p,
-    fn: (n) => `<a class="fnref" href="#fn${n}" aria-label="${lang === 'en' ? 'footnote' : 'сноска'} ${n}">*${n}</a>`,
     cat: (slug) => catalog.categories.find((c) => c.slug === slug),
     items: (slug) => catalog.items.filter((i) => i.cat === slug),
   };
-  L.fns = (...ns) => ns.map(L.fn).join(' ');
+  // Кнопка Telegram с deep-link (start=site_<page> или произвольный параметр).
+  L.tgBtn = (start, label, cls = 'btn btn-tg') =>
+    `<a class="${cls}" href="${esc(TG.start(start))}" rel="noopener" data-tg>${label || L.T('Написать в Telegram', 'Message us on Telegram')}</a>`;
+  // Формула условий: «Все подробности уточняйте у менеджера» + кнопка заявки + кнопка Telegram.
+  L.askManager = (start) => `<div class="ask-mgr"><p>${L.T('Все подробности уточняйте у менеджера', 'Ask your manager for all the details')}</p>
+<p class="cta-row"><a class="btn btn-primary" href="#lead" data-lead-open>${L.T('Оставить заявку', 'Send a request')}</a> ${L.tgBtn(start)}</p></div>`;
+  // Позитивная подача обязательных условий.
+  L.terms = () => `<ul class="terms">
+<li>${L.T('Оплата в два этапа: 50% при заказе, 50% при получении', 'Pay in two steps: 50% when you order, 50% on delivery')}</li>
+<li>${L.T('Выкупаем товар в США под ваш заказ', 'We buy the item in the US for your order')}</li>
+<li>${L.T('Доставка по РФ — СДЭК или Авито Доставка, оплачивается отдельно', 'Shipping in Russia via CDEK or Avito Delivery, paid separately')}</li>
+</ul>`;
+  L.leadForm = (opts) => leadForm(L, opts);
   return L;
+}
+
+/**
+ * Общий компонент «Оставить заявку»: ≤4 поля (что купить · способ связи с контактом · имя · согласие).
+ * opts: { source, category, slug, title, lead, whatLabel, whatPlaceholder, what, extra, cta, tgStart, note }
+ */
+export function leadForm(L, opts = {}) {
+  const { T } = L;
+  const src = opts.source || 'site_home';
+  return `<section class="lead-box" id="lead" aria-labelledby="lead-h">
+<h2 id="lead-h">${opts.title || T('Оставить заявку', 'Send a request')}</h2>
+<p class="lead-sub">${opts.lead || T('Пришлите ссылку или опишите товар — менеджер рассчитает стоимость и свяжется с вами.', 'Send a link or describe the item, and a manager will price it and get in touch.')}</p>
+<form class="lead-form" data-lead data-source="${esc(src)}" novalidate>
+<div class="f-field"><label for="ld-what">${opts.whatLabel || T('Что купить: ссылка или описание', 'What to buy: a link or a description')}</label>
+<textarea id="ld-what" name="what" rows="3" minlength="3" maxlength="1000" required aria-describedby="ld-what-e" placeholder="${esc(opts.whatPlaceholder || T('https://… или «кроссовки Nike, размер US 9»', 'https://… or “Nike sneakers, US size 9”'))}">${esc(opts.what || '')}</textarea>
+<p class="error" id="ld-what-e" data-err="what" hidden></p></div>
+${opts.extra || ''}
+<fieldset class="f-field contact-set"><legend>${T('Как с вами связаться', 'How to reach you')}</legend>
+<div class="seg">
+<span class="check"><input type="radio" name="contact_method" id="ld-m-tg" value="telegram" checked><label for="ld-m-tg">Telegram</label></span>
+<span class="check"><input type="radio" name="contact_method" id="ld-m-ph" value="phone"><label for="ld-m-ph">${T('Телефон', 'Phone')}</label></span>
+</div>
+<label class="label" for="ld-contact" data-contact-label>${T('Ваш @username в Telegram (по желанию)', 'Your Telegram @username (optional)')}</label>
+<input id="ld-contact" name="contact" autocomplete="off" maxlength="64" placeholder="@username" aria-describedby="ld-contact-h ld-contact-e">
+<p class="hint" id="ld-contact-h" data-contact-hint>${T('После отправки откройте заявку в Telegram — менеджер ответит там.', 'After sending, open the request in Telegram and the manager will reply there.')}</p>
+<p class="error" id="ld-contact-e" data-err="contact" hidden></p>
+</fieldset>
+<div class="f-field"><label for="ld-name">${T('Имя (по желанию)', 'Name (optional)')}</label><input id="ld-name" name="name" maxlength="80" autocomplete="given-name"></div>
+<p class="check consent"><input type="checkbox" id="ld-ok" name="consent" required aria-describedby="ld-ok-e"><label for="ld-ok">${T('Согласен на обработку персональных данных', 'I agree to the processing of my personal data')} — <a href="${L.href('legal.html')}#pd">${T('подробнее', 'details')}</a></label></p>
+<p class="error" id="ld-ok-e" data-err="consent" hidden></p>
+<div class="hp" aria-hidden="true"><label for="ld-website">Website</label><input id="ld-website" name="website" tabindex="-1" autocomplete="off"></div>
+<input type="hidden" name="category" value="${esc(opts.category || '')}"><input type="hidden" name="product_slug" value="${esc(opts.slug || '')}"><input type="hidden" name="price_usd" value="">
+${opts.note ? `<p class="small muted">${opts.note}</p>` : ''}
+<p class="cta-row"><button class="btn btn-primary" type="submit" data-lead-btn>${opts.cta || T('Отправить заявку', 'Send request')}</button> ${L.tgBtn(opts.tgStart || src)}</p>
+</form>
+<div class="lead-out" data-lead-out role="status" aria-live="polite"></div>
+</section>`;
 }
 
 const NAV = [
@@ -66,23 +126,26 @@ const NAV = [
   ['faq.html', 'Вопросы', 'FAQ', 'faq'],
 ];
 
+const pageUrlAbs = (lang, path) => (lang === 'en' ? SITE + 'en/' : SITE) + (path === 'index.html' ? '' : path.replace(/index\.html$/, ''));
+
 function layout(L, pg, bodyHtml) {
   const { T } = L;
+  const key = pageKey(pg);
+  const src = 'site_' + key;
   const other = L.lang === 'en' ? 'ru' : 'en';
   const otherHref = pg.path === '404.html'
     ? SITE + (other === 'en' ? 'en/' : '')
     : (L.lang === 'en' ? L.root : L.root + 'en/') + pg.path;
-  const title = `${T('ДЕМО', 'DEMO (ДЕМО)')} · ${T(pg.title[0], pg.title[1])} — RUUSA`;
+  const title = `${T(pg.title[0], pg.title[1])} — RUUSA`;
+  const desc = T(pg.desc?.[0] || 'RUUSA: оригинальные товары из США под ваш заказ с доставкой по России через СДЭК и Авито Доставку.',
+    pg.desc?.[1] || 'RUUSA: original US goods bought for your order and delivered across Russia via CDEK or Avito Delivery.');
   const navKey = pg.nav || pg.page;
-  const nav = NAV.map(([p, ru, en, key]) =>
-    `<li><a href="${L.href(p)}"${key === navKey ? ' aria-current="page"' : ''}>${T(ru, en)}</a></li>`).join('');
-  const fnFirst = [...new Set([...(pg.fn || []), 1])];
-  const order = [...fnFirst, ...FN.map((f) => f.n).filter((n) => !fnFirst.includes(n))];
-  const fnItems = order.map((n) => {
-    const f = FN.find((x) => x.n === n);
-    return `<li id="fn${n}"${fnFirst.includes(n) ? ' class="rel"' : ''}><span class="fn-n">*${n}</span> ${esc(f[L.lang])}</li>`;
-  }).join('\n');
-  const alt = (lng) => (lng === 'en' ? SITE + 'en/' : SITE) + (pg.path === 'index.html' ? '' : pg.path);
+  const nav = NAV.map(([p, ru, en, k]) =>
+    `<li><a href="${L.href(p)}"${k === navKey ? ' aria-current="page"' : ''}>${T(ru, en)}</a></li>`).join('');
+  const canonical = pageUrlAbs(L.lang, pg.path);
+  const alt = (lng) => pageUrlAbs(lng, pg.path);
+  const ogImage = SITE + 'assets/img/og.png';
+  const lead = pg.leadInline ? '' : leadForm(L, { source: src, category: pg.cat && !['gift-cards'].includes(pg.cat) ? pg.cat : '' });
   return `<!doctype html>
 <html lang="${L.lang === 'en' ? 'en-US' : 'ru'}">
 <head>
@@ -92,8 +155,23 @@ function layout(L, pg, bodyHtml) {
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="build" content="${VERSION}">
-<meta name="description" content="${esc(T(pg.desc?.[0] || 'ДЕМО-витрина RUUSA: предзаказ товаров из США с доставкой по России.', pg.desc?.[1] || 'RUUSA demo storefront: preorder US goods with delivery across Russia.'))}">
+<meta name="description" content="${esc(desc)}">
 <title>${esc(title)}</title>
+<link rel="canonical" href="${canonical}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="RUUSA">
+<meta property="og:locale" content="${L.lang === 'en' ? 'en_US' : 'ru_RU'}">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:url" content="${canonical}">
+<meta property="og:image" content="${ogImage}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${T('RUUSA — товары из США под ваш заказ', 'RUUSA — US goods bought for your order')}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(title)}">
+<meta name="twitter:description" content="${esc(desc)}">
+<meta name="twitter:image" content="${ogImage}">
 ${pg.path === '404.html' ? '' : `<link rel="alternate" hreflang="ru" href="${alt('ru')}">
 <link rel="alternate" hreflang="en-US" href="${alt('en')}">
 <link rel="alternate" hreflang="x-default" href="${alt('ru')}">
@@ -102,12 +180,12 @@ ${pg.path === '404.html' ? '' : `<link rel="alternate" hreflang="ru" href="${alt
 <script src="${L.asset('assets/js/early.js')}?v=${VERSION}"></script>
 <script type="module" src="${L.asset('assets/js/app.js')}?v=${VERSION}"></script>
 </head>
-<body data-page="${pg.page}"${pg.cat ? ` data-cat="${pg.cat}"` : ''}>
+<body data-page="${pg.page}" data-key="${key}"${pg.cat ? ` data-cat="${pg.cat}"` : ''}>
 <a class="skip" href="#main">${T('Перейти к содержанию', 'Skip to content')}</a>
-<section class="demo-banner" aria-label="${T('Демо-режим', 'Demo mode')}"><strong>${T('ДЕМО', 'DEMO <span lang="ru">(ДЕМО)</span>')}</strong> · ${T('Магазин работает в демонстрационном режиме: цены — ориентир, оплата не списывается, данные не собираются.', 'This store runs in demo mode: prices are estimates, no payment is taken, no personal data is collected.')} <a href="${L.href('legal.html')}">${T('Подробнее о демо-режиме', 'More about demo mode')}</a> ${L.fn(1)}</section>
 <header class="site-header">
 <div class="wrap header-row">
 <a class="logo" href="${L.href('index.html')}"><span class="logo-tag" aria-hidden="true">RU✈US</span><span class="logo-text">RUUSA</span><span class="visually-hidden">${T(' — на главную', ' — home')}</span></a>
+${L.tgBtn(src, 'Telegram', 'btn btn-tg btn-sm header-tg')}
 <button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav" hidden>${T('Меню', 'Menu')}</button>
 <nav id="site-nav" class="site-nav" aria-label="${T('Основное меню', 'Main menu')}">
 <ul>${nav}<li><a href="${L.href('favorites.html')}"${navKey === 'favorites' ? ' aria-current="page"' : ''}>♡ ${T('Избранное', 'Saved')}<span data-fav-count></span></a></li></ul>
@@ -118,36 +196,39 @@ ${pg.path === '404.html' ? '' : `<link rel="alternate" hreflang="ru" href="${alt
 </nav>
 </div>
 </header>
-<p class="core-status wrap" data-core-status role="status" aria-live="polite">${T('Курс ЦБ РФ на дату публикации сайта', 'Bank of Russia rate as of site publication')}: ${catalog.fx.usd_rub.replace('.', T(',', '.'))} ₽/$ · ${catalog.fx.effective_date} ${L.fn(12)}</p>
+<p class="core-status wrap" data-core-status role="status" aria-live="polite">${T('Курс ЦБ РФ', 'Bank of Russia rate')}: ${catalog.fx.usd_rub.replace('.', T(',', '.'))} ₽/$ · ${catalog.fx.effective_date}</p>
 <main id="main" tabindex="-1" class="wrap">
 ${bodyHtml}
+${lead}
 <p class="js-error" data-js-error hidden></p>
 </main>
 <footer class="site-footer">
 <div class="wrap">
+<section class="footer-tg" aria-labelledby="ftg-h"><h2 id="ftg-h" class="h3">${T('RUUSA в Telegram', 'RUUSA on Telegram')}</h2>
+<ul class="tg-links">
+<li><a href="${TG.bot}">${T('Бот @ruusa_bot — заявки и расчёт', 'Bot @ruusa_bot — requests and quotes')}</a></li>
+<li><a href="${TG.channel}">${T('Канал @ruusashop — новинки и рейсы', 'Channel @ruusashop — new arrivals and flights')}</a></li>
+<li><a href="${TG.chat}">${T('Чат @ruusagroup — вопросы и общение', 'Chat @ruusagroup — questions and community')}</a></li>
+</ul></section>
 <nav class="footer-nav" aria-label="${T('Разделы сайта', 'Site sections')}">
 <ul>
 <li><a href="${L.href('catalog/index.html')}">${T('Каталог', 'Catalog')}</a></li>
 <li><a href="${L.href('how-it-works.html')}">${T('Как это работает', 'How it works')}</a></li>
 <li><a href="${L.href('request.html')}">${T('Заказ по ссылке', 'Order by link')}</a></li>
-<li><a href="${L.href('parcel.html')}">${T('Посылка (ДЕМО)', 'Parcel (DEMO)')}</a></li>
+<li><a href="${L.href('parcel.html')}">${T('Посылка', 'Parcel')}</a></li>
 <li><a href="${L.href('compare.html')}">${T('Сравнение', 'Compare')}</a></li>
 <li><a href="${L.href('faq.html')}">${T('Вопросы и ответы', 'FAQ')}</a></li>
-<li><a href="${L.href('legal.html')}">${T('Правовой статус', 'Legal status')}</a></li>
+<li><a href="${L.href('legal.html')}">${T('Информация для клиентов', 'Customer information')}</a></li>
 <li><a href="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/${L.lang === 'en' ? 'en/' : ''}">${T('Beauty Vibe — партнёрский бьюти-магазин', 'Beauty Vibe — partner beauty store')}</a></li>
 </ul>
 </nav>
-<p class="footer-demo"><strong>${T('ДЕМО-версия.', 'DEMO version.')}</strong> ${T('Данные не собираются', 'No data is collected')} ${L.fn(6)}. ${T('Изображения — условные заглушки, названия брендов приведены только для описания товара', 'Images are generic placeholders; brand names are descriptive only')} ${L.fn(10)}.</p>
-<section class="footnotes" data-footnotes="${order.join(',')}" aria-labelledby="fn-h">
-<h2 id="fn-h">${T('Сноски', 'Footnotes')}</h2>
-<p class="small">${T('Сначала — сноски, относящиеся к этой странице.', 'Notes relevant to this page come first.')} <a href="${L.href('legal.html')}">${T('Пояснения ко всем сноскам', 'Explanations of all notes')}</a></p>
-<ol>
-${fnItems}
-</ol>
-</section>
-<p class="small muted">RUUSA · ${T('демонстрационный проект', 'demo project')} · 2026 · <a href="https://github.com/AGI2027/RUUSA-SHOP-V0">${T('исходный код', 'source code')}</a></p>
+<p class="small footer-meta">RUUSA · 2026 · <span class="demo-tag" data-demo-label>${T('Демо-версия', 'Demo version')}</span> · <a href="https://github.com/AGI2027/RUUSA-SHOP-V0">${T('исходный код', 'source code')}</a></p>
 </div>
 </footer>
+<div class="sticky-cta" data-sticky-cta>
+<a class="btn btn-primary" href="#lead" data-lead-open>${T('Оставить заявку', 'Send a request')}</a>
+${L.tgBtn(src, 'Telegram')}
+</div>
 </body>
 </html>
 `;
@@ -166,6 +247,24 @@ for (const lang of ['ru', 'en']) {
     if (CHECK) { console.error('OUT OF DATE: ' + relative(ROOT, out)); continue; }
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, html);
+  }
+}
+// sitemap.xml (все страницы RU и EN, кроме 404)
+{
+  const urls = [];
+  for (const pg of PAGES(catalog)) {
+    if (pg.path === '404.html') continue;
+    for (const lang of ['ru', 'en']) urls.push(`  <url><loc>${pageUrlAbs(lang, pg.path)}</loc>` +
+      `<xhtml:link rel="alternate" hreflang="ru" href="${pageUrlAbs('ru', pg.path)}"/>` +
+      `<xhtml:link rel="alternate" hreflang="en-US" href="${pageUrlAbs('en', pg.path)}"/></url>`);
+  }
+  const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`;
+  const out = join(ROOT, 'sitemap.xml');
+  written.push('sitemap.xml');
+  const prev = existsSync(out) ? readFileSync(out, 'utf8') : null;
+  if (prev !== xml) {
+    changed++;
+    if (CHECK) console.error('OUT OF DATE: sitemap.xml'); else writeFileSync(out, xml);
   }
 }
 if (CHECK) {

@@ -1,5 +1,5 @@
 // Трекинг: живой API для настоящих кодов, статические примеры RU-DEMO01..03 из data/demo-tracks.json.
-import { $, el, t, pick, api, apiErrorText, loadJson, normCode, FLOW, store, mskFmt, pageUrl, fnRef, append } from '../core.js';
+import { $, el, t, pick, api, apiErrorText, loadJson, normCode, FLOW, store, mskFmt, pageUrl, append } from '../core.js';
 
 const DEMO_RE = /^RU-DEMO0[1-3]$/;
 
@@ -27,12 +27,12 @@ function render(out, d, { demo, names, label }) {
       pick(ev.note_ru, ev.note_en) ? el('p', { class: 'small muted' }, pick(ev.note_ru, ev.note_en)) : null));
   }
   const parts = [
-    el('h2', { tabindex: '-1' }, t('tr_order', { code: d.code }), ' ', el('span', { class: 'tag' }, demo ? t('tr_example') : pick('ДЕМО', 'DEMO'))),
+    el('h2', { tabindex: '-1' }, t('tr_order', { code: d.code }), ' ', demo ? el('span', { class: 'tag' }, t('tr_example')) : null),
     el('p', { class: 'lead' }, t('tr_status'), ' ', el('strong', null, title)),
     label ? el('p', { class: 'small muted' }, label) : null,
     stepper(status, names),
   ];
-  if (status === 'in_moscow') parts.push(el('p', { class: 'callout' }, t('tr_in_moscow'), ' ', fnRef(15), ' ', el('a', { href: pageUrl('delivery.html') }, t('tr_to_delivery'))));
+  if (status === 'in_moscow') parts.push(el('p', { class: 'callout' }, t('tr_in_moscow'), ' ', el('a', { href: pageUrl('delivery.html') }, t('tr_to_delivery'))));
   if (status === 'quoted' || status === 'new') parts.push(el('p', { class: 'callout' }, t('tr_quoted'), ' ', el('a', { href: pageUrl('preorder.html') }, t('tr_new_order'))));
   parts.push(el('h3', null, t('tr_history')), tl);
   out.replaceChildren(...parts.filter(Boolean));
@@ -73,7 +73,7 @@ export default async function () {
     try {
       const d = await api('/track/' + encodeURIComponent(code));
       if (!d || !FLOW.includes(d.status)) throw new Error('shape');
-      render(out, d, { demo: false, names, label: typeof d.label === 'string' && !/^(ДЕМО|DEMO)$/.test(d.label) ? d.label : '' });
+      render(out, d, { demo: false, names, label: typeof d.label === 'string' && !/^(ДЕМО|DEMO|Пример|Example)$/.test(d.label) ? d.label : '' });
     } catch (e) {
       const msg = e && e.kind === 'notfound' ? t('tr_not_found') : apiErrorText(e);
       out.replaceChildren(el('p', { class: 'msg-err' }, msg), el('p', { class: 'small' }, t('tr_try_demo')));

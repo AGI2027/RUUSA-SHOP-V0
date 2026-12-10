@@ -33,7 +33,7 @@ export function el(tag, attrs, ...children) {
   const node = document.createElement(tag);
   if (attrs) for (const [k, v] of Object.entries(attrs)) {
     if (v == null || v === false) continue;
-    if (/^on/i.test(k) || k === 'style' || k === 'srcdoc') throw new Error('forbidden attribute ' + k);
+    if (/^on/i.test(k) || k === 'style' || k === 'srcdoc') continue; // обработчики и стили — только через addEventListener/CSS
     if ((k === 'href' || k === 'src') && !safeUrl(v)) continue;
     node.setAttribute(k, v === true ? '' : String(v));
   }
@@ -60,16 +60,6 @@ export function svgEl(tag, attrs, ...children) {
   if (attrs) for (const [k, v] of Object.entries(attrs)) if (v != null) n.setAttribute(k, String(v));
   for (const c of children.flat()) if (c != null) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return n;
-}
-/** Ссылка на сноску *N (в футере есть #fnN на каждой странице). */
-export function fnRef(n) {
-  return el('a', { class: 'fnref', href: '#fn' + n, 'aria-label': t('fn_aria', { n }) }, '*' + n);
-}
-export function fnRefs(list) {
-  const out = [];
-  for (const n of list) { out.push(fnRef(n)); out.push(' '); }
-  out.pop();
-  return out;
 }
 
 // ---------------------------------------------------------------- formatting
@@ -148,18 +138,9 @@ export function rememberOrder(code) {
 export class ApiError extends Error {
   constructor(kind, status, detail) { super(kind); this.kind = kind; this.status = status; this.detail = detail; }
 }
-let wakeTimer = null;
-function announceWake(on) {
-  const s = $('[data-core-status]');
-  if (!s) return;
-  if (on) s.dataset.waking = '1'; else delete s.dataset.waking;
-  if (on) s.textContent = t('core_waking');
-}
 export async function api(path, { method = 'GET', body, timeout = 12000 } = {}) {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeout);
-  clearTimeout(wakeTimer);
-  wakeTimer = setTimeout(() => announceWake(true), 1500);
   let res;
   try {
     res = await fetch(API + path, {
@@ -170,8 +151,7 @@ export async function api(path, { method = 'GET', body, timeout = 12000 } = {}) 
   } catch (e) {
     throw new ApiError(e.name === 'AbortError' ? 'timeout' : 'network', 0);
   } finally {
-    clearTimeout(timer); clearTimeout(wakeTimer);
-    if ($('[data-core-status]')?.dataset.waking) announceWake(false), renderCoreStatus();
+    clearTimeout(timer);
   }
   let data = null;
   try { data = await res.json(); } catch { data = null; }
@@ -243,26 +223,16 @@ export async function initFx() {
       const live = { usd_rub: f.usd_rub, date: String(f.effective_date || ''), source: String(f.source || '') };
       if (f.source === 'cbr_xml') store.set('fx', live);
       setFx({ state: f.source === 'cbr_xml' ? 'LIVE' : 'LIVE-DEMO', ...live, stale: !!f.stale });
-    } else renderCoreStatus(true);
-  } catch { renderCoreStatus(true); }
+    }
+  } catch { /* остаётся сохранённый курс */ }
 }
-let apiDown = false;
-export function renderCoreStatus(down) {
-  if (down === true) apiDown = true;
+export function renderCoreStatus() {
   const s = $('[data-core-status]');
-  if (!s || s.dataset.waking) return;
-  s.replaceChildren();
-  const dot = el('span', { class: 'dot ' + (fxState.state.startsWith('LIVE') ? 'on' : 'off'), 'aria-hidden': 'true' });
-  let msg;
-  if (!fxState.usd_rub) msg = t('fx_none');
-  else {
-    const vars = { rate: fxFmt(fxState.usd_rub), date: dateFmt(fxState.date) };
-    msg = t('fx_' + fxState.state.toLowerCase().replace('-', '_'), vars);
-    if (fxState.stale) msg += ' · ' + t('fx_stale');
-  }
-  const core = apiDown && !fxState.state.startsWith('LIVE') ? t('core_down') : fxState.state.startsWith('LIVE')
-    ? t('core_on') : t('core_wait');
-  append(s, [dot, core + ' · ' + msg + ' ', fnRef(12)]);
+  if (!s) return;
+  if (!fxState.usd_rub) return; // остаётся строка из сборки
+  let msg = t('fx_' + fxState.state.toLowerCase().replace('-', '_'), { rate: fxFmt(fxState.usd_rub).replace(/0+$/, '').replace(/[.,]$/, ''), date: dateFmt(fxState.date) });
+  if (fxState.stale) msg += ' · ' + t('fx_stale');
+  s.textContent = msg;
 }
 export const canFix = () => fxState.state.startsWith('LIVE');
 
@@ -272,34 +242,36 @@ export function itemPrice(it, fx = fxState.usd_rub) {
   return quote(String(it.price_usd_ref), fx, it.markup_pct);
 }
 
-/** Блок «честной цены»: товар по цене США + работа RUUSA + предоплата + исключения. */
+/** Блок цены: ориентир «от …», разбивка, оплата в два этапа. */
 export function priceBlock(it, { compact = false } = {}) {
   const box = el('div', { class: 'price' + (compact ? ' compact' : '') });
   if (it.sale_mode === 'certificate') {
-    append(box, [el('p', { class: 'price-total' }, rub(String(it.price_rub_ref))),
-      el('p', { class: 'small' }, t('cert_nominal'), ' ', fnRef(14))]);
+    append(box, [el('p', { class: 'price-total' }, rub0(it.price_rub_ref)), el('p', { class: 'small' }, t('cert_nominal'))]);
     return box;
   }
   const q = itemPrice(it);
   if (!q) { box.append(el('p', null, t('price_none'))); return box; }
+  if (compact) {
+    append(box, [el('p', { class: 'price-total' }, t('price_from', { r: rub0(Math.round(kToNumber(q.goodsK))) })),
+      el('p', { class: 'small muted' }, t('price_total'))]);
+    return box;
+  }
   const dl = el('dl', { class: 'price-split' });
   const row = (dt, dd, cls) => append(dl, [el('dt', cls ? { class: cls } : null, dt), el('dd', cls ? { class: cls } : null, dd)]);
-  row([t('price_total'), ' ', fnRef(2)], rub(q.goodsK), 'total');
+  row(t('price_total'), t('price_from', { r: rub0(Math.round(kToNumber(q.goodsK))) }), 'total');
   row(t('price_us', { usd: usd(it.price_usd_ref) }), rub(q.usdInRubK));
   row(t('price_work', { m: it.markup_pct }), rub(q.serviceK));
-  row(t('price_prepay'), rub(q.prepayK), 'prepay');
   box.append(dl);
+  box.append(el('p', { class: 'small pay2' }, t('price_pay2')));
   if (it.price_estimated) box.append(el('p', { class: 'small' }, t('price_estimated')));
-  box.append(el('p', { class: 'small excl' }, t('excl_a'), ' ', fnRef(15), t('excl_b'), ' ', fnRef(4), t('excl_c')));
-  if (!compact) box.append(el('p', { class: 'small' }, t('fx_line', { rate: fxFmt(fxState.usd_rub), date: dateFmt(fxState.date) }), ' ', fnRef(12)));
+  box.append(el('p', { class: 'small' }, t('price_exact')));
+  box.append(el('p', { class: 'small muted' }, t('fx_line', { rate: fxFmt(fxState.usd_rub), date: dateFmt(fxState.date) })));
   return box;
 }
 
-const NIT = { NOT_IN_TRUNK_LITHIUM: 'nit_lithium', NOT_IN_TRUNK_LIQUID_UNIT: 'nit_liquid' };
 export function badges(it) {
   const ul = el('ul', { class: 'badges', 'aria-label': t('badges') });
-  if (it.not_in_trunk) ul.append(el('li', { class: 'badge warn' }, '⚠ ' + t(NIT[it.not_in_trunk] || 'nit_other')));
-  if (it.golden_zone && !it.not_in_trunk && it.sale_mode === 'preorder') ul.append(el('li', { class: 'badge gold' }, '★ ' + t('b_golden')));
+  if (it.golden_zone && it.sale_mode === 'preorder') ul.append(el('li', { class: 'badge gold' }, '★ ' + t('b_golden')));
   if (it.liquid_ml > 0) ul.append(el('li', { class: 'badge' }, t('b_liquid', { ml: it.liquid_ml })));
   if (it.battery && it.battery !== 'none') ul.append(el('li', { class: 'badge' }, t('b_battery')));
   if (it.sale_mode === 'service') ul.append(el('li', { class: 'badge' }, t('b_service')));
@@ -344,9 +316,7 @@ export function placeholder(it, { large = false } = {}) {
     svgEl('rect', { width: 160, height: 120, fill: bg }),
     svgEl('path', { d: 'M0 112 H160', stroke: fg, 'stroke-dasharray': '4 4', opacity: 0.4 }),
     ...(MOTIF[it.cat] || MOTIF.other)(fg),
-    svgEl('text', { x: 8, y: 110, 'font-size': 9, fill: '#0E1B2C', 'font-family': 'system-ui, sans-serif' }, String(it.brand || '').slice(0, 26)),
-    svgEl('rect', { x: 112, y: 6, width: 42, height: 14, rx: 2, fill: '#C2401F' }),
-    svgEl('text', { x: 133, y: 16.5, 'font-size': 9, 'font-weight': 700, fill: '#FFFFFF', 'text-anchor': 'middle', 'font-family': 'system-ui, sans-serif' }, LANG === 'en' ? 'DEMO' : 'ДЕМО'));
+    svgEl('text', { x: 8, y: 110, 'font-size': 9, fill: '#0E1B2C', 'font-family': 'system-ui, sans-serif' }, String(it.brand || '').slice(0, 26)));
   return s;
 }
 
@@ -399,7 +369,7 @@ export function toast(msg) {
   setTimeout(() => r.classList.remove('show'), 3500);
 }
 
-/** Псевдоним «Гость-XXXX» (нельзя ввести реальное имя, *6). */
+/** Псевдоним «Гость-XXXX». */
 export function guestAlias() {
   const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const b = new Uint8Array(4); crypto.getRandomValues(b);

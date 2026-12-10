@@ -1,5 +1,6 @@
 // RUUSA · точка входа. Общие функции всех страниц + модуль страницы по <body data-page>.
 import { $, $$, VERSION, initFx, updateFavCount, renderCoreStatus, t } from './core.js';
+import { initLead } from './lead.js';
 
 document.documentElement.classList.add('js'); // дублирует early.js на случай, если он не загрузился
 // Меню на узких экранах обслуживает early.js (делегирование клика, до загрузки модулей — без сдвига шапки).
@@ -14,6 +15,7 @@ for (const a of $$('[data-lang-switch]')) {
 }
 
 updateFavCount();
+initLead();
 renderCoreStatus();
 initFx();
 

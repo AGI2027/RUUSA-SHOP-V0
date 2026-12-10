@@ -1,5 +1,6 @@
-// Сертификаты RUUSA (только собственные, ДЕМО). Код генерируется на устройстве и не действителен.
-import { $, el, t, field, loadCatalog, rub0, svgEl, append } from '../core.js';
+// Сертификаты RUUSA: выбор номинала и оформления, предпросмотр, заявка менеджеру.
+import { $, el, t, field, loadCatalog, rub0, svgEl } from '../core.js';
+import { prefillLead } from '../lead.js';
 
 const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 export function giftCode() {
@@ -11,8 +12,8 @@ export function giftCode() {
 export default async function () {
   const c = await loadCatalog();
   const certs = c.items.filter((i) => i.sale_mode === 'certificate').sort((a, b) => a.price_rub_ref - b.price_rub_ref);
-  const form = $('[data-gift]'); const denoms = $('[data-denoms]'); const btn = $('[data-gift-btn]');
-  const prev = $('[data-gift-preview]'); const out = $('[data-gift-out]');
+  const form = $('[data-gift]'); const denoms = $('[data-denoms]'); const btn = $('[data-gift-lead]');
+  const prev = $('[data-gift-preview]');
   const pre = location.hash.slice(1);
   certs.forEach((it, i) => {
     const id = 'gd-' + it.slug;
@@ -29,23 +30,17 @@ export default async function () {
       svgEl('text', { x: 20, y: 64, 'font-size': 12, fill: fg, 'font-family': 'system-ui, sans-serif' }, t('g_card_sub')),
       svgEl('text', { x: 20, y: 112, 'font-size': 30, 'font-weight': 700, fill: fg, 'font-family': 'system-ui, sans-serif' }, rub0(it.price_rub_ref)),
       svgEl('text', { x: 20, y: 150, 'font-size': 13, fill: fg, 'font-family': 'ui-monospace, monospace' }, code || 'RUUSA-GIFT-XXXX-XXXX'),
-      svgEl('text', { x: 160, y: 120, 'font-size': 26, 'font-weight': 800, fill: '#C2401F', opacity: 0.55, 'text-anchor': 'middle',
-        transform: 'rotate(-18 160 95)', 'font-family': 'system-ui, sans-serif' }, t('g_watermark')),
-      svgEl('text', { x: 20, y: 176, 'font-size': 11, fill: fg, 'font-family': 'system-ui, sans-serif' }, t('g_watermark')));
+      svgEl('text', { x: 20, y: 176, 'font-size': 11, fill: fg, 'font-family': 'system-ui, sans-serif' }, t('g_sample')));
     prev.replaceChildren(svg, el('p', { class: 'small' }, field(it, 'desc')));
     return it;
   }
-  form.addEventListener('change', () => { btn.disabled = !form.elements.ok.checked; draw(); out.replaceChildren(); });
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!form.elements.ok.checked) return;
-    const code = giftCode();
-    const it = draw(code);
-    out.replaceChildren();
-    append(out, [el('div', { class: 'lockbox' },
-      el('p', null, el('strong', null, t('g_done'))),
-      el('p', null, t('g_code'), ' ', el('code', null, code)),
-      el('p', { class: 'msg-err' }, t('g_watermark') + '. ' + t('g_done_note', { n: rub0(it.price_rub_ref) })))]);
-  });
-  draw();
+  const fill = (scroll) => {
+    const it = certs.find((x) => x.slug === form.elements.denom.value) || certs[0];
+    prefillLead({ what: t('g_lead_what', { n: rub0(it.price_rub_ref), theme: t('th_' + form.elements.theme.value) }),
+      category: 'gift-cards', product_slug: it.slug, source: 'site_gifts', scroll });
+  };
+  form.addEventListener('change', () => { draw(); fill(false); });
+  form.addEventListener('submit', (e) => { e.preventDefault(); fill(true); });
+  btn.addEventListener('click', (e) => { e.preventDefault(); fill(true); });
+  draw(); fill(false);
 }

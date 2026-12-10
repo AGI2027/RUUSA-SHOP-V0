@@ -1,5 +1,5 @@
-# RUUSA — демонстрационная витрина (ДЕМО). Индексация запрещена мета-тегом
-# <meta name="robots" content="noindex, nofollow, noarchive"> на каждой странице.
-# Allow здесь нужен, чтобы поисковые роботы могли прочитать этот запрет (Disallow скрыл бы мета-тег).
+# RUUSA — витрина товаров из США. Режим индексации задаёт мета-тег robots на каждой странице.
 User-agent: *
 Allow: /
+
+Sitemap: https://agi2027.github.io/RUUSA-SHOP-V0/sitemap.xml
