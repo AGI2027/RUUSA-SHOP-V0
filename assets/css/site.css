@@ -355,3 +355,7 @@ thead th { background: var(--ink); color: var(--paper); }
   body { padding-bottom: 4.5rem; }
   .header-tg { display: none; }
 }
+
+/* статическая карточка товара (до загрузки JS / без JS) */
+.product-static { max-width: 46rem; }
+.product-static .price-ref { font-size: 1.05rem; }

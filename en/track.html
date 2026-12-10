@@ -2,11 +2,11 @@
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app https://ruusa-hub.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app https://ruusa-hub.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="build" content="1b764180cb">
+<meta name="build" content="37077ab68f">
 <meta name="description" content="RUUSA: original US goods bought for your order and delivered across Russia via CDEK or Avito Delivery.">
 <title>Order tracking — RUUSA</title>
 <link rel="canonical" href="https://agi2027.github.io/RUUSA-SHOP-V0/en/track.html">
@@ -27,10 +27,13 @@
 <link rel="alternate" hreflang="ru" href="https://agi2027.github.io/RUUSA-SHOP-V0/track.html">
 <link rel="alternate" hreflang="en-US" href="https://agi2027.github.io/RUUSA-SHOP-V0/en/track.html">
 <link rel="alternate" hreflang="x-default" href="https://agi2027.github.io/RUUSA-SHOP-V0/track.html">
-<link rel="stylesheet" href="../assets/css/site.css?v=1b764180cb">
+<link rel="stylesheet" href="../assets/css/site.css?v=37077ab68f">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
-<script src="../assets/js/early.js?v=1b764180cb"></script>
-<script type="module" src="../assets/js/app.js?v=1b764180cb"></script>
+<meta name="theme-color" content="#0E1B2C">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../assets/img/icon-180.png">
+<script src="../assets/js/early.js?v=37077ab68f"></script>
+<script type="module" src="../assets/js/app.js?v=37077ab68f"></script>
 </head>
 <body data-page="track" data-key="track">
 <a class="skip" href="#main">Skip to content</a>
@@ -51,9 +54,9 @@
 <p class="core-status wrap" data-core-status role="status" aria-live="polite">Bank of Russia rate: 82.7961 ₽/$ · 2026-12-10</p>
 <main id="main" tabindex="-1" class="wrap">
 <h1>Order tracking</h1>
-<p class="lead">Enter an order code like RU-XXXXXX to see your order’s journey and next step.</p>
+<p class="lead">Enter an order code RU-XXXXXX or a request code L-XXXXXX to see the status, your order’s journey and the next step.</p>
 <form class="row-form" data-track-form novalidate>
-<div class="f-field"><label for="t-code">Order code (RU-XXXXXX)</label>
+<div class="f-field"><label for="t-code">Order or request code (RU-… / L-…)</label>
 <input id="t-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="RU-7KQ4MZ" aria-describedby="t-code-e"></div>
 <button class="btn btn-primary" type="submit">Show</button>
 <p class="error" id="t-code-e" data-err="code" hidden></p>

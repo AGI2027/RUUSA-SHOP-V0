@@ -1,7 +1,24 @@
 // Калькулятор: локальный расчёт (half-up до копейки) → кнопка «Оставить заявку» с price_usd и категорией.
 import { $, el, t, loadCatalog, onFx, fxState, rub, rub0, usd, fxFmt, dateFmt, num, field } from '../core.js';
 import { quote, boundsErrors, isGolden, volumetricKg, chargeableKg, kToNumber } from '../money.js';
-import { prefillLead } from '../lead.js';
+import { prefillLead, HUB_API } from '../lead.js';
+
+/** Подтверждение расчёта сервером (POST {HUB}/quote). Любая ошибка → null, остаётся локальная формула. */
+export async function serverQuote(priceUsd, category, { timeout = 8000 } = {}) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), timeout);
+  try {
+    const res = await fetch(HUB_API + '/quote', { method: 'POST', credentials: 'omit', mode: 'cors', cache: 'no-store',
+      referrerPolicy: 'no-referrer', signal: ctrl.signal, headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ price_usd: Number(priceUsd), category }) });
+    if (!res.ok) return null;
+    const d = await res.json();
+    const n = (k) => Number(d && d[k]);
+    if (![n('goods_price_rub'), n('prepay_rub'), n('balance_rub')].every((x) => Number.isFinite(x) && x > 0)) return null;
+    return { goods: n('goods_price_rub'), prepay: n('prepay_rub'), balance: n('balance_rub'),
+      fx: Number.isFinite(n('fx_usd_rub')) ? n('fx_usd_rub') : null, date: typeof d.fx_effective_date === 'string' ? d.fx_effective_date.slice(0, 10) : '' };
+  } catch { return null; } finally { clearTimeout(timer); }
+}
 
 export function cleanUrl(raw) {
   const s = String(raw || '').trim();
@@ -101,7 +118,23 @@ export default async function () {
         [t('o_chargeable'), num(chargeableKg(kg, dims), 3) + ' ' + t('kg')],
       ]));
     } else { dimErr.hidden = true; }
+    askServer(usdS, cat.slug);
+  }
 
+  // Сервер подтверждает сумму по курсу дня; устаревшие ответы отбрасываются, ошибки — тихо (локальный расчёт уже показан).
+  let srvTimer; let seq = 0; const box = el('div', { class: 'server-quote', 'aria-live': 'polite' });
+  function askServer(usdS, cat) {
+    clearTimeout(srvTimer);
+    const my = ++seq;
+    srvTimer = setTimeout(async () => {
+      const r = await serverQuote(usdS, cat);
+      if (my !== seq || !r) return;
+      box.replaceChildren(el('p', { class: 'small' }, t('srv_quote', { date: r.date ? dateFmt(r.date) : '—' })),
+        outList([[t('o_total'), rub0(Math.round(r.goods)), 'strong'], [t('o_prepay'), rub0(Math.round(r.prepay))], [t('o_balance'), rub0(Math.round(r.balance))]]));
+      out.append(box);
+      if (current && !current.q) current.srv = r;
+      mode.textContent = t('confirmed');
+    }, 800);
   }
 
   let timer;
@@ -116,7 +149,8 @@ export default async function () {
     compute();
     if (!current) { f.usd.focus(); return; }
     const cat = c.categories.find((x) => x.slug === current.cat);
-    const r = current.q ? t('price_from', { r: rub0(Math.round(kToNumber(current.q.goodsK))) }) : '—';
+    const r = current.q ? t('price_from', { r: rub0(Math.round(kToNumber(current.q.goodsK))) })
+      : current.srv ? t('price_from', { r: rub0(Math.round(current.srv.goods)) }) : '—';
     prefillLead({ what: t('calc_lead_what', { usd: usd(current.usd), cat: field(cat, 'title'), url: current.url ? ', ' + current.url : '', r }),
       category: current.cat, price_usd: current.usd, source: 'site_calculator' });
   });

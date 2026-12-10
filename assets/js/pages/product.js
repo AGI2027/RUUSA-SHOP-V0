@@ -1,7 +1,7 @@
 // Карточка товара: ориентир цены, схема чемодана, характеристики, ближайший рейс, «Заказать» → заявка, похожие.
 import {
   $, el, svgEl, t, field, pick, loadCatalog, onFx, priceBlock, badges, placeholder, num, pageUrl, itemPrice,
-  rub0, apiGet, dateFmt, ymdAdd, toggleFav, favs, card, append, LANG,
+  rub0, apiGet, dateFmt, ymdAdd, toggleFav, favs, card, append, LANG, productHref,
 } from '../core.js';
 import { volumetricKg, chargeableKg, kToNumber } from '../money.js';
 import { prefillLead, tgStart } from '../lead.js';
@@ -27,9 +27,13 @@ function suitcase(it) {
 export default async function () {
   const root = $('[data-product]');
   const status = $('[data-product-status]');
-  const slug = new URLSearchParams(location.search).get('slug') || '';
+  const staticSlug = root.dataset.slug || '';
+  const slug = staticSlug || new URLSearchParams(location.search).get('slug') || '';
   const c = await loadCatalog().catch(() => null);
   const it = c && c.items.find((i) => i.slug === slug);
+  // Старые ссылки product.html?slug=… ведут на статическую карточку (её индексируют поисковики).
+  if (it && !staticSlug && it.sale_mode !== 'certificate') { location.replace(productHref(it)); return; }
+  if (!it && staticSlug) { status.remove(); return; } // каталог не загрузился — остаётся статическая карточка
   if (!it) {
     status.textContent = '';
     status.append(t('product_404'), ' ', el('a', { href: pageUrl('catalog/index.html') }, t('to_catalog')));
@@ -39,12 +43,13 @@ export default async function () {
   if (it.sale_mode === 'certificate') { location.replace(pageUrl('gift-cards.html#' + it.slug)); return; }
   const catObj = c.categories.find((x) => x.slug === it.cat);
   const catName = field(catObj, 'title');
-  document.title = `${field(it, 'title')} — RUUSA`;
+  if (!staticSlug) document.title = `${field(it, 'title')} — RUUSA`;
   const crumb = $('[data-crumb-cat]');
   crumb.replaceChildren(el('a', { href: pageUrl('catalog/' + it.cat + '/index.html') }, catName), ' / ',
     el('span', { 'aria-current': 'page' }, field(it, 'title')));
   $('[data-title]').textContent = field(it, 'title');
   status.remove();
+  $('[data-product-static]')?.remove();
 
   const priceSlot = el('div');
   const ctaSlot = el('div', { class: 'cta-col' });

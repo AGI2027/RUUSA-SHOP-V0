@@ -44,7 +44,14 @@ while IFS= read -r f; do
     grep -q 'class="consent-note"><span aria-hidden="true">✅</span>' "$f" || err "LEAD FORM WITHOUT CONSENT NOTE: $f"
     grep -q 'legal.html#pd' "$f" || err "LEAD FORM WITHOUT PD LINK: $f"
   fi
-  grep -q 'serviceWorker' "$f" && err "SERVICE WORKER: $f"
+  # service worker регистрируется только из assets/js/app.js, не из HTML
+  grep -q 'serviceWorker' "$f" && err "SERVICE WORKER IN HTML: $f"
+  grep -q '<link rel="manifest"' "$f" || err "NO MANIFEST LINK: $f"
+  case "$f" in catalog/item/*|en/catalog/item/*)
+    grep -q '"@type":"Product"' "$f" || err "NO PRODUCT JSON-LD: $f"
+    grep -q '"@type":"BreadcrumbList"' "$f" || err "NO BREADCRUMBS JSON-LD: $f"
+    grep -q 'ruusa_bot?start=prod_' "$f" || err "NO PRODUCT DEEP LINK: $f" ;;
+  esac
   true
 done < <(git ls-files '*.html')
 
@@ -58,6 +65,13 @@ if git ls-files | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|\.sqlite3?$'; then err
 if grep -rnE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function\(' assets/js; then err "UNSAFE DOM/EVAL IN assets/js"; fi
 if git ls-files '*.html' '*.css' '*.js' | xargs grep -lE '(src|href)="https?://(cdn|fonts|unpkg|ajax)' 2>/dev/null; then err "EXTERNAL CDN"; fi
 grep -q "credentials: 'omit'" assets/js/core.js || err "fetch must use credentials:'omit'"
+for f in assets/js/pages/track.js assets/js/pages/calculator.js; do
+  grep -q "credentials: 'omit'" "$f" || err "fetch must use credentials:'omit': $f"
+done
+# 4. PWA: sw.js собран из шаблона, network-first для HTML, без кеширования чужих доменов
+[ -f sw.js ] && [ -f manifest.webmanifest ] || err "PWA FILES MISSING"
+grep -q 'networkFirst' sw.js && grep -q 'url.origin !== self.location.origin' sw.js || err "SW MUST BE NETWORK-FIRST AND SAME-ORIGIN"
+[ "$(grep -rl 'serviceWorker.register' assets/js | wc -l)" = 1 ] || err "SW REGISTER MUST BE ONLY IN app.js"
 grep -q "credentials: 'omit'" assets/js/lead.js || err "lead fetch must use credentials:'omit'"
 grep -q 'Sitemap: https://agi2027.github.io/RUUSA-SHOP-V0/sitemap.xml' robots.txt || err "robots.txt lacks Sitemap"
 grep -q '^Allow: /$' robots.txt || err "robots.txt lacks Allow: /"

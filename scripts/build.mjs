@@ -34,7 +34,7 @@ const LEADS_API = readFileSync(join(ROOT, 'assets/js/lead.js'), 'utf8').match(/e
 const API_ORIGIN = new URL(LEADS_API).origin;
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
   "connect-src 'self' https://ruusashop.pplx.app " + API_ORIGIN + "; font-src 'none'; object-src 'none'; frame-src 'none'; " +
-  "worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'";
+  "worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'";
 
 export const TG = {
   bot: 'https://t.me/ruusa_bot',
@@ -141,6 +141,35 @@ function jsonLd(L, url) {
   return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n`;
 }
 
+const ldScript = (data) => `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n`;
+// BreadcrumbList для каталога, категорий и карточек; Product — для статических карточек товара.
+function pageLd(L, pg, canonical) {
+  const out = [];
+  if (pg.crumbs) {
+    const list = [['Главная', 'Home', 'index.html'], ...pg.crumbs];
+    out.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: list.map(([ru, en, path], i) =>
+      ({ '@type': 'ListItem', position: i + 1, name: L.T(ru, en), item: pageUrlAbs(L.lang, path) })) });
+  }
+  const it = pg.item;
+  if (it) {
+    const offer = { '@type': 'Offer', url: canonical, priceCurrency: 'RUB', availability: 'https://schema.org/PreOrder',
+      itemCondition: 'https://schema.org/NewCondition', seller: { '@type': 'Organization', name: 'RUUSA', url: SITE } };
+    if (it.price_rub_ref != null) {
+      offer.price = Math.round(it.price_rub_ref);
+      offer.priceValidUntil = ymdPlus(LASTMOD, 30);
+      offer.description = L.T('Ориентир по курсу ЦБ РФ; точная цена — по запросу у менеджера', 'Estimate at the Bank of Russia rate; exact price on request');
+    }
+    out.push({ '@context': 'https://schema.org', '@type': 'Product', name: L.T(it.title_ru, it.title_en), sku: it.slug,
+      description: L.T(it.desc_ru, it.desc_en), image: [SITE + 'assets/img/og.png'], brand: { '@type': 'Brand', name: it.brand },
+      category: L.T(L.cat(it.cat).title_ru, L.cat(it.cat).title_en), url: canonical, offers: offer });
+  }
+  return out.map(ldScript).join('');
+}
+function ymdPlus(ymd, days) {
+  const d = new Date(ymd + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + days);
+  return d.toISOString().slice(0, 10);
+}
+
 function layout(L, pg, bodyHtml) {
   const { T } = L;
   const key = pageKey(pg);
@@ -190,7 +219,10 @@ ${pg.path === '404.html' ? '' : `<link rel="alternate" hreflang="ru" href="${alt
 <link rel="alternate" hreflang="x-default" href="${alt('ru')}">
 `}<link rel="stylesheet" href="${L.asset('assets/css/site.css')}?v=${VERSION}">
 <link rel="icon" href="${L.asset('assets/img/favicon.svg')}" type="image/svg+xml">
-${pg.path === 'index.html' ? SITE_VERIFY + jsonLd(L, canonical) : ''}<script src="${L.asset('assets/js/early.js')}?v=${VERSION}"></script>
+${pg.path === 'index.html' ? SITE_VERIFY + jsonLd(L, canonical) : ''}${pageLd(L, pg, canonical)}<meta name="theme-color" content="#0E1B2C">
+<link rel="manifest" href="${L.asset('manifest.webmanifest')}">
+<link rel="apple-touch-icon" href="${L.asset('assets/img/icon-180.png')}">
+<script src="${L.asset('assets/js/early.js')}?v=${VERSION}"></script>
 <script type="module" src="${L.asset('assets/js/app.js')}?v=${VERSION}"></script>
 </head>
 <body data-page="${pg.page}" data-key="${key}"${pg.cat ? ` data-cat="${pg.cat}"` : ''}>
@@ -280,6 +312,24 @@ for (const lang of ['ru', 'en']) {
     if (CHECK) console.error('OUT OF DATE: sitemap.xml'); else writeFileSync(out, xml);
   }
 }
+// PWA: manifest.webmanifest и sw.js (версия кеша = VERSION ассетов) генерируются здесь же.
+function emit(name, content) {
+  const out = join(ROOT, name);
+  written.push(name);
+  const prev = existsSync(out) ? readFileSync(out, 'utf8') : null;
+  if (prev !== content) { changed++; if (CHECK) console.error('OUT OF DATE: ' + name); else writeFileSync(out, content); }
+}
+emit('manifest.webmanifest', JSON.stringify({
+  name: 'RUUSA — товары из США под заказ', short_name: 'RUUSA', lang: 'ru', dir: 'ltr',
+  description: 'Выкуп товаров в США под заказ и доставка по России.',
+  start_url: './', scope: './', id: './', display: 'standalone', background_color: '#F6F3EC', theme_color: '#0E1B2C',
+  icons: [
+    { src: 'assets/img/icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: 'assets/img/icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: 'assets/img/icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+  ],
+}, null, 2) + '\n');
+emit('sw.js', readFileSync(join(ROOT, 'scripts', 'sw.template.js'), 'utf8').replace('__VERSION__', VERSION));
 if (CHECK) {
   if (changed) { console.error(`build check failed: ${changed} file(s) differ — run node scripts/build.mjs`); process.exit(1); }
   console.log(`OK: build up to date (${written.length} pages, v=${VERSION})`);

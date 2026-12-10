@@ -29,3 +29,10 @@ if (MODULES.includes(page)) {
     console.error(e);
   });
 }
+
+// PWA: офлайн-оболочка (sw.js в корне сайта; HTML — network-first). Только по https/localhost.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register(new URL('../../sw.js', import.meta.url), { scope: new URL('../../', import.meta.url).pathname }).catch(() => {});
+  });
+}

@@ -323,7 +323,7 @@ export function placeholder(it, { large = false } = {}) {
 // ---------------------------------------------------------------- карточка каталога
 export function productHref(it) {
   if (it.sale_mode === 'certificate') return pageUrl('gift-cards.html#' + it.slug);
-  return pageUrl('product.html?slug=' + encodeURIComponent(it.slug));
+  return pageUrl('catalog/item/' + encodeURIComponent(it.slug) + '.html');
 }
 export function card(it, { onCompare } = {}) {
   const li = el('li', { class: 'card', 'data-slug': it.slug });

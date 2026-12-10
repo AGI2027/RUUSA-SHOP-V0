@@ -108,7 +108,7 @@ function noscriptList(L, items) {
   return `<noscript><p>${T('Список товаров с ориентиром цены:', 'Item list with estimated prices:')}</p><ul class="plain-list">${items.map((it) => {
     const t = esc(L.lang === 'en' ? it.title_en : it.title_ru);
     const price = it.price_rub_ref != null ? ' — ' + T('от ', 'from ') + Math.round(it.price_rub_ref).toLocaleString(L.lang === 'en' ? 'en-US' : 'ru-RU') + ' ₽' : '';
-    const href = it.sale_mode === 'certificate' ? L.href('gift-cards.html') : L.href('product.html?slug=' + it.slug);
+    const href = it.sale_mode === 'certificate' ? L.href('gift-cards.html') : L.href(itemPath(it));
     return `<li><a href="${href}">${esc(it.brand)} · ${t}</a>${price}</li>`;
   }).join('')}</ul></noscript>`;
 }
@@ -120,6 +120,7 @@ function catPage(slug) {
   const key = 'cat_' + slug.replace(/-/g, '_');
   return {
     path: `catalog/${slug}/index.html`, page: 'catalog', nav: 'catalog', cat: slug,
+    crumbs: [['Каталог', 'Catalog', 'catalog/index.html'], [info.h1[0], info.h1[1], `catalog/${slug}/index.html`]],
     title: info.h1, desc: [`${info.h1[0]} под ваш заказ: ${info.lead[0]}`, `${info.h1[1]} bought for your order: ${info.lead[1]}`],
     body: (L) => {
       const { T, esc } = L;
@@ -250,7 +251,7 @@ ${L.askManager('site_how')}</section>`;
       },
     },
     {
-      path: 'catalog/index.html', page: 'catalog', nav: 'catalog', title: ['Каталог товаров из США', 'Catalog of US goods'],
+      path: 'catalog/index.html', page: 'catalog', nav: 'catalog', crumbs: [['Каталог', 'Catalog', 'catalog/index.html']], title: ['Каталог товаров из США', 'Catalog of US goods'],
       desc: ['Каталог RUUSA: парфюмерия, косметика, витамины, одежда, часы, украшения и гаджеты из США с ориентиром цены в рублях.', 'RUUSA catalog: fragrance, cosmetics, vitamins, apparel, watches, jewelry and gadgets from the US with estimated ruble prices.'],
       body: (L) => {
         const { T } = L;
@@ -352,9 +353,9 @@ ${L.leadForm({ source: 'site_preorder', title: T('Оставить заявку 
       body: (L) => {
         const { T } = L;
         return `<h1>${T('Трекинг заказа', 'Order tracking')}</h1>
-<p class="lead">${T('Введите код заказа вида RU-XXXXXX — покажем путь заказа и следующий шаг.', 'Enter an order code like RU-XXXXXX to see your order’s journey and next step.')}</p>
+<p class="lead">${T('Введите код заказа RU-XXXXXX или код заявки L-XXXXXX — покажем статус, путь заказа и следующий шаг.', 'Enter an order code RU-XXXXXX or a request code L-XXXXXX to see the status, your order’s journey and the next step.')}</p>
 <form class="row-form" data-track-form novalidate>
-<div class="f-field"><label for="t-code">${T('Код заказа (RU-XXXXXX)', 'Order code (RU-XXXXXX)')}</label>
+<div class="f-field"><label for="t-code">${T('Код заказа или заявки (RU-… / L-…)', 'Order or request code (RU-… / L-…)')}</label>
 <input id="t-code" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="RU-7KQ4MZ" aria-describedby="t-code-e"></div>
 <button class="btn btn-primary" type="submit">${T('Показать', 'Show')}</button>
 <p class="error" id="t-code-e" data-err="code" hidden></p>
@@ -523,7 +524,48 @@ ${L.askManager('site_faq')}`;
 <p class="cta-row"><a class="btn btn-primary" href="${L.href('index.html')}">${T('На главную', 'Go home')}</a> <a class="btn" href="${L.href('catalog/index.html')}">${T('Каталог', 'Catalog')}</a> <a class="btn" href="${L.href('track.html')}">${T('Трекинг', 'Tracking')}</a></p>`;
       },
     },
+    ...catalog.items.filter((it) => it.sale_mode !== 'certificate').map((it) => itemPage(catalog, it)),
   ];
+}
+
+// Статическая карточка товара (SEO): catalog/item/<slug>.html — заголовок, описание, ориентир цены и JSON-LD
+// уже в HTML; assets/js/pages/product.js дорисовывает интерактив (схема чемодана, рейс, похожие).
+export const itemPath = (it) => `catalog/item/${it.slug}.html`;
+const rubTxt = (lang, n) => Math.round(n).toLocaleString(lang === 'en' ? 'en-US' : 'ru-RU').replace(/,/g, lang === 'en' ? ',' : '\u00a0') + ' ₽';
+
+function itemPage(catalog, it) {
+  const cat = catalog.categories.find((c) => c.slug === it.cat);
+  const price = (lang) => (it.price_rub_ref != null ? (lang === 'en' ? 'from ' : 'от ') + rubTxt(lang, it.price_rub_ref) : '');
+  const descOf = (lang) => {
+    const d = lang === 'en' ? it.desc_en : it.desc_ru;
+    const p = price(lang);
+    return lang === 'en'
+      ? `${it.brand} ${it.title_en}. ${d}${p ? ` Estimated price ${p}` : ''} — bought in the US for your order, shipped across Russia.`
+      : `${it.brand} ${it.title_ru}. ${d}${p ? ` Ориентир цены ${p}` : ''} — выкупим в США под ваш заказ и доставим по России.`;
+  };
+  return {
+    path: itemPath(it), page: 'product', nav: 'catalog', item: it,
+    title: [`${it.brand} ${it.title_ru}`, `${it.brand} ${it.title_en}`],
+    desc: [descOf('ru'), descOf('en')],
+    crumbs: [['Каталог', 'Catalog', 'catalog/index.html'], [cat.title_ru, cat.title_en, `catalog/${cat.slug}/index.html`],
+      [it.title_ru, it.title_en, itemPath(it)]],
+    body: (L) => {
+      const { T, esc } = L;
+      const title = esc(T(it.title_ru, it.title_en));
+      const p = price(L.lang);
+      return `<nav class="crumbs" aria-label="${T('Навигация', 'Breadcrumbs')}"><a href="${L.href('index.html')}">${T('Главная', 'Home')}</a> / <a href="${L.href('catalog/index.html')}">${T('Каталог', 'Catalog')}</a> / <span data-crumb-cat><a href="${L.href(`catalog/${cat.slug}/index.html`)}">${esc(T(cat.title_ru, cat.title_en))}</a> / <span aria-current="page">${title}</span></span></nav>
+<article class="product" data-product data-slug="${esc(it.slug)}">
+<h1 data-title>${title}</h1>
+<div class="product-static" data-product-static>
+<p class="brand">${esc(it.brand)}</p>
+<p>${esc(T(it.desc_ru, it.desc_en))}</p>
+${p ? `<p class="price-ref"><strong>${T('Ориентир цены', 'Estimated price')}: ${p}</strong> · ${T('точную сумму назовёт менеджер', 'your manager confirms the exact total')}</p>` : ''}
+<p class="cta-row"><a class="btn btn-primary" href="#lead" data-lead-open>${T('Заказать', 'Order')}</a> ${L.tgBtn('prod_' + it.slug, T('Заказать в Telegram', 'Order on Telegram'))}</p>
+</div>
+<p data-product-status role="status" class="small muted">${T('Загружаем расчёт по текущему курсу…', 'Loading the quote at the current rate…')}</p>
+</article>`;
+    },
+  };
 }
 
 function catTile(L, slug) {
