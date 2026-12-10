@@ -4,7 +4,7 @@ import { quote, kToFixed, kToNumber } from './money.js';
 import { STR } from './i18n.js';
 
 export const LANG = document.documentElement.lang.startsWith('en') ? 'en' : 'ru';
-export const API = 'https://ruusa.pplx.app/port/8000/api/public';
+export const API = 'https://ruusashop.pplx.app/port/8000/api/public';
 export const VERSION = document.querySelector('meta[name="build"]')?.content || 'dev';
 /** Корень сайта (…/RUUSA-SHOP-V0/) вычисляется от адреса модуля: assets/js/core.js → ../../ */
 export const ROOT = new URL('../../', import.meta.url);

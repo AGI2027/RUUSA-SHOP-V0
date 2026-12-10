@@ -30,7 +30,7 @@ export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '
   .replace(/"/g, '&quot;');
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
-  "connect-src 'self' https://ruusa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; " +
+  "connect-src 'self' https://ruusashop.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; " +
   "worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'";
 
 const FN = catalog.footnotes; // [{n, ru, en}]
