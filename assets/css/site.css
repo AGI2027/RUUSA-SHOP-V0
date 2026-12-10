@@ -331,7 +331,8 @@ thead th { background: var(--ink); color: var(--paper); }
 .label { display: block; font-weight: 600; margin: .3rem 0 .2rem; font-size: .95rem; }
 .f-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 @media (max-width: 520px) { .f-row2 { grid-template-columns: 1fr; } }
-.consent label a { font-weight: 600; }
+.consent-note { margin: -.3rem 0 0; font-size: .85rem; line-height: 1.4; color: var(--muted); }
+.consent-note a { font-weight: 600; }
 .hp { position: absolute !important; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
 .lead-out:empty { display: none; }
 .lead-out { margin-top: .8rem; }

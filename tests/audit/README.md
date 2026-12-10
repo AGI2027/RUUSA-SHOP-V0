@@ -11,5 +11,5 @@ python3 tests/audit/cls_check.py https://agi2027.github.io/RUUSA-SHOP-V0/ index.
 LOCAL_ROOT=. python3 tests/audit/cls_check.py https://agi2027.github.io/RUUSA-SHOP-V0/ index.html   # локальные файлы вместо живых
 ```
 
-SEO в Lighthouse ниже 100 ожидаемо: на всех страницах `noindex` (решение O6, ДЕМО), аудит `is-crawlable` всегда красный.
+С 2026-12-11 страницы открыты для индексации (`index, follow`), аудит `is-crawlable` должен быть зелёным.
 Для axe контекст открывается с `bypass_csp: true` — иначе CSP страницы блокирует инжект `axe.min.js`.

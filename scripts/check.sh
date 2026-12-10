@@ -1,26 +1,32 @@
 #!/usr/bin/env bash
-# Lint & test для сайта RUUSA: демо-ярлык, noindex, CSP, SEO-мета, форма заявки с согласием, отсутствие внутренних данных,
+# Lint & test для сайта RUUSA: демо-ярлык, открыт для индексации, CSP, SEO-мета, форма заявки со строкой согласия, отсутствие внутренних данных,
 # актуальность сборки и sitemap, unit-тесты расчёта, наполненность каталога, безопасный DOM.
 set -euo pipefail
 fail=0
 err() { echo "FAIL: $*"; fail=1; }
+
+# Хост API заявок — единственная константа LEADS_API в assets/js/lead.js
+API_URL=$(grep -oE "^export const LEADS_API = '[^']+'" assets/js/lead.js | cut -d"'" -f2)
+API_ORIGIN=$(echo "$API_URL" | grep -oE '^https://[^/]+')
+[ -n "$API_ORIGIN" ] || err "LEADS_API constant not found in assets/js/lead.js"
 
 for f in README.md SECURITY.md NOTICE .gitignore .github/CODEOWNERS index.html en/index.html 404.html robots.txt \
   sitemap.xml assets/img/og.png assets/js/lead.js scripts/build.mjs scripts/pages.mjs data/catalog.json data/demo-tracks.json tests/pricing.test.mjs; do
   [ -e "$f" ] || err "MISSING: $f"
 done
 
-# 1. Каждая HTML-страница: один демо-ярлык, noindex, CSP, canonical/OG/twitter, один h1, верный lang, без «ДЕМО ·»
+# 1. Каждая HTML-страница: один демо-ярлык, без noindex, CSP, canonical/OG/twitter, один h1, верный lang, без «ДЕМО ·»
 while IFS= read -r f; do
   n=$(grep -o 'data-demo-label' "$f" | wc -l); [ "$n" = 1 ] || err "DEMO LABEL COUNT $n: $f"
-  grep -q 'noindex' "$f" || err "NO noindex: $f"
+  grep -q 'noindex' "$f" && err "noindex PRESENT: $f"
+  grep -q '<meta name="description" content="[^"]\{20,\}"' "$f" || err "NO META DESCRIPTION: $f"
   grep -Eq 'ДЕМО ·|DEMO ·|class="demo-banner' "$f" && err "DEMO BANNER/PREFIX: $f"
   grep -Eq 'class="fnref|data-footnotes' "$f" && err "FOOTNOTE MARKERS ON STOREFRONT: $f"
   grep -q '<link rel="canonical" href="https://agi2027.github.io/RUUSA-SHOP-V0/' "$f" || err "NO CANONICAL: $f"
   for m in 'og:title' 'og:description' 'og:url' 'og:image' 'twitter:card'; do grep -q "$m" "$f" || err "NO $m: $f"; done
   grep -q 'https://t.me/ruusa_bot?start=site_' "$f" || err "NO TELEGRAM CTA: $f"
-  grep -q 'connect-src[^;]*https://ruusa-bot.pplx.app' "$f" || err "CSP connect-src lacks ruusa-bot: $f"
-  grep -q '<meta name="robots" content="noindex, nofollow, noarchive">' "$f" || err "ROBOTS META: $f"
+  grep -q "connect-src[^;]*$API_ORIGIN" "$f" || err "CSP connect-src lacks $API_ORIGIN: $f"
+  grep -q '<meta name="robots" content="index, follow">' "$f" || err "ROBOTS META: $f"
   grep -q 'http-equiv="Content-Security-Policy"' "$f" || err "NO CSP: $f"
   grep -Eq '<title>[^<]*(ДЕМО|DEMO)' "$f" && err "DEMO IN TITLE: $f"
   n=$(grep -o '<h1[ >]' "$f" | wc -l); [ "$n" = 1 ] || err "H1 COUNT $n: $f"
@@ -29,12 +35,13 @@ while IFS= read -r f; do
     *) grep -q '<html lang="ru"' "$f" || err "LANG ru: $f" ;;
   esac
   # без инлайн-скриптов и стилей (CSP), без полей персональных данных
-  if grep -Eq '<script( [^>]*)?>' "$f" && grep -E '<script' "$f" | grep -vq 'src='; then err "INLINE SCRIPT: $f"; fi
+  if grep -Eq '<script( [^>]*)?>' "$f" && grep -E '<script' "$f" | grep -v 'type="application/ld+json"' | grep -vq 'src='; then err "INLINE SCRIPT: $f"; fi
   grep -Eq '<style|[[:space:]]style="' "$f" && err "INLINE STYLE: $f"
   grep -Eqi 'type="(email|password)"|autocomplete="(email|cc-)' "$f" && err "PII FIELD: $f"
-  # поля контакта — только в форме заявки с обязательным согласием и ссылкой на legal.html#pd
+  # поля контакта — только в форме заявки со строкой согласия (без чекбокса) и ссылкой на legal.html#pd
   if grep -q 'name="contact"' "$f"; then
-    grep -q 'name="consent" required' "$f" || err "LEAD FORM WITHOUT CONSENT: $f"
+    grep -q 'name="consent"' "$f" && err "CONSENT CHECKBOX PRESENT: $f"
+    grep -q 'class="consent-note"><span aria-hidden="true">✅</span>' "$f" || err "LEAD FORM WITHOUT CONSENT NOTE: $f"
     grep -q 'legal.html#pd' "$f" || err "LEAD FORM WITHOUT PD LINK: $f"
   fi
   grep -q 'serviceWorker' "$f" && err "SERVICE WORKER: $f"
@@ -53,6 +60,13 @@ if git ls-files '*.html' '*.css' '*.js' | xargs grep -lE '(src|href)="https?://(
 grep -q "credentials: 'omit'" assets/js/core.js || err "fetch must use credentials:'omit'"
 grep -q "credentials: 'omit'" assets/js/lead.js || err "lead fetch must use credentials:'omit'"
 grep -q 'Sitemap: https://agi2027.github.io/RUUSA-SHOP-V0/sitemap.xml' robots.txt || err "robots.txt lacks Sitemap"
+grep -q '^Allow: /$' robots.txt || err "robots.txt lacks Allow: /"
+grep -q '^Disallow: /' robots.txt && err "robots.txt Disallow present"
+echo "$API_URL" | grep -Eq '^https://[a-z0-9.-]+/port/8000/api/app/leads$' || err "LEAD API URL: $API_URL"
+[ "$(grep -rl '/api/app/leads' assets/js scripts/build.mjs scripts/pages.mjs | wc -l)" = 1 ] || err "API URL must be defined once (assets/js/lead.js)"
+[ "$(grep -c '<url>' sitemap.xml)" = "$(grep -c '<lastmod>' sitemap.xml)" ] || err "SITEMAP lastmod missing"
+grep -q '"@type":"Organization"' index.html en/index.html || err "NO JSON-LD Organization"
+for f in index.html en/index.html; do grep -q '"@type":"WebSite"' "$f" || err "NO JSON-LD WebSite: $f"; done
 
 # 4. Сборка актуальна (сгенерированные страницы закоммичены)
 node scripts/build.mjs --check || err "BUILD OUTPUT OUT OF DATE: run node scripts/build.mjs"

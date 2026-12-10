@@ -29,8 +29,11 @@ const VERSION = h.digest('hex').slice(0, 10);
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
 
+// Хост API заявок задаётся одной константой LEADS_API в assets/js/lead.js; CSP берёт origin оттуда.
+const LEADS_API = readFileSync(join(ROOT, 'assets/js/lead.js'), 'utf8').match(/export const LEADS_API = '([^']+)'/)[1];
+const API_ORIGIN = new URL(LEADS_API).origin;
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
-  "connect-src 'self' https://ruusashop.pplx.app https://ruusa-bot.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; " +
+  "connect-src 'self' https://ruusashop.pplx.app " + API_ORIGIN + "; font-src 'none'; object-src 'none'; frame-src 'none'; " +
   "worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'";
 
 export const TG = {
@@ -104,12 +107,11 @@ ${opts.extra || ''}
 <p class="error" id="ld-contact-e" data-err="contact" hidden></p>
 </fieldset>
 <div class="f-field"><label for="ld-name">${T('Имя (по желанию)', 'Name (optional)')}</label><input id="ld-name" name="name" maxlength="80" autocomplete="given-name"></div>
-<p class="check consent"><input type="checkbox" id="ld-ok" name="consent" required aria-describedby="ld-ok-e"><label for="ld-ok">${T('Согласен на обработку персональных данных', 'I agree to the processing of my personal data')} — <a href="${L.href('legal.html')}#pd">${T('подробнее', 'details')}</a></label></p>
-<p class="error" id="ld-ok-e" data-err="consent" hidden></p>
 <div class="hp" aria-hidden="true"><label for="ld-website">Website</label><input id="ld-website" name="website" tabindex="-1" autocomplete="off"></div>
 <input type="hidden" name="category" value="${esc(opts.category || '')}"><input type="hidden" name="product_slug" value="${esc(opts.slug || '')}"><input type="hidden" name="price_usd" value="">
 ${opts.note ? `<p class="small muted">${opts.note}</p>` : ''}
 <p class="cta-row"><button class="btn btn-primary" type="submit" data-lead-btn>${opts.cta || T('Отправить заявку', 'Send request')}</button> ${L.tgBtn(opts.tgStart || src)}</p>
+<p class="consent-note"><span aria-hidden="true">✅</span> ${T('Отправляя заявку, вы соглашаетесь с обработкой данных RUUSA для связи по заказу.', 'By sending a request, you agree to RUUSA processing your data to handle your order.')} <a href="${L.href('legal.html')}#pd">${T('Подробнее', 'Details')}</a></p>
 </form>
 <div class="lead-out" data-lead-out role="status" aria-live="polite"></div>
 </section>`;
@@ -127,6 +129,16 @@ const NAV = [
 ];
 
 const pageUrlAbs = (lang, path) => (lang === 'en' ? SITE + 'en/' : SITE) + (path === 'index.html' ? '' : path.replace(/index\.html$/, ''));
+
+const LASTMOD = catalog.fx.effective_date;
+function jsonLd(L, url) {
+  const data = { '@context': 'https://schema.org', '@graph': [
+    { '@type': 'Organization', '@id': SITE + '#org', name: 'RUUSA', url: SITE, logo: SITE + 'assets/img/og.png',
+      sameAs: [TG.bot, TG.channel, TG.chat] },
+    { '@type': 'WebSite', '@id': SITE + '#website', name: 'RUUSA', url, inLanguage: L.lang === 'en' ? 'en-US' : 'ru', publisher: { '@id': SITE + '#org' } },
+  ] };
+  return `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, '\\u003c')}</script>\n`;
+}
 
 function layout(L, pg, bodyHtml) {
   const { T } = L;
@@ -152,7 +164,7 @@ function layout(L, pg, bodyHtml) {
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="${CSP}">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="build" content="${VERSION}">
 <meta name="description" content="${esc(desc)}">
@@ -177,7 +189,7 @@ ${pg.path === '404.html' ? '' : `<link rel="alternate" hreflang="ru" href="${alt
 <link rel="alternate" hreflang="x-default" href="${alt('ru')}">
 `}<link rel="stylesheet" href="${L.asset('assets/css/site.css')}?v=${VERSION}">
 <link rel="icon" href="${L.asset('assets/img/favicon.svg')}" type="image/svg+xml">
-<script src="${L.asset('assets/js/early.js')}?v=${VERSION}"></script>
+${pg.path === 'index.html' ? jsonLd(L, canonical) : ''}<script src="${L.asset('assets/js/early.js')}?v=${VERSION}"></script>
 <script type="module" src="${L.asset('assets/js/app.js')}?v=${VERSION}"></script>
 </head>
 <body data-page="${pg.page}" data-key="${key}"${pg.cat ? ` data-cat="${pg.cat}"` : ''}>
@@ -254,7 +266,7 @@ for (const lang of ['ru', 'en']) {
   const urls = [];
   for (const pg of PAGES(catalog)) {
     if (pg.path === '404.html') continue;
-    for (const lang of ['ru', 'en']) urls.push(`  <url><loc>${pageUrlAbs(lang, pg.path)}</loc>` +
+    for (const lang of ['ru', 'en']) urls.push(`  <url><loc>${pageUrlAbs(lang, pg.path)}</loc><lastmod>${LASTMOD}</lastmod>` +
       `<xhtml:link rel="alternate" hreflang="ru" href="${pageUrlAbs('ru', pg.path)}"/>` +
       `<xhtml:link rel="alternate" hreflang="en-US" href="${pageUrlAbs('en', pg.path)}"/></url>`);
   }
