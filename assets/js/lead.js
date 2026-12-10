@@ -2,7 +2,7 @@
 // POST без автоматических повторов. DOM — только через el()/textContent.
 import { $, $$, el, t, append } from './core.js';
 
-export const LEADS_API = 'https://ruusa-bot.pplx.app/port/8000/api/app/leads';
+export const LEADS_API = 'https://ruusa-hub.pplx.app/port/8000/api/app/leads';
 export const TG_BOT = 'https://t.me/ruusa_bot';
 export const CATS = ['cosmetics', 'perfume', 'vitamins', 'apparel', 'watches', 'jewelry', 'gadgets', 'gift-cards', 'other', 'parcel'];
 export const tgStart = (p) => TG_BOT + '?start=' + encodeURIComponent(String(p).slice(0, 64));
