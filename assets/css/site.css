@@ -295,3 +295,13 @@ thead th { background: var(--ink); color: var(--paper); }
 .bp-grid dt { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; align-self: center; }
 .bp-grid dd { margin: 0; font-weight: 700; }
 @media (max-width: 480px) { .bp-grid { grid-template-columns: 1fr; } .bp-grid dd { margin-bottom: .4rem; } }
+/* Pass 4: шапка в одну строку на десктопе (≥1300px) */
+@media (min-width: 1300px) {
+  .header-row { flex-wrap: nowrap; }
+  .logo { flex-shrink: 0; }
+  .logo-tag { white-space: nowrap; }
+  .site-nav { flex-wrap: nowrap; min-width: 0; gap: .3rem .6rem; }
+  .site-nav ul { flex-wrap: nowrap; gap: 0; }
+  .site-nav a { padding: .4rem .42rem; font-size: .94rem; white-space: nowrap; }
+  .nav-aux a { font-size: .86rem; }
+}
