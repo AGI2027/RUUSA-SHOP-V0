@@ -1,0 +1,7 @@
+{
+  "type": "module",
+  "private": true,
+  "name": "ruusa-shop-v0",
+  "description": "RUUSA demo storefront: zero-dependency static build",
+  "scripts": { "build": "node scripts/build.mjs", "check": "bash scripts/check.sh", "test": "node --test tests/" }
+}

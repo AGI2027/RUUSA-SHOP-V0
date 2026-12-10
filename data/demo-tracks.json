@@ -1,0 +1,282 @@
+{
+ "label": "ДЕМО · пример",
+ "note_ru": "Демонстрационные коды: содержат цифры 0 и 1, которых нет в боевых кодах, поэтому не пересекаются с реальными заказами. Даты условные.",
+ "note_en": "Demo codes contain the digits 0 and 1, which never appear in live codes, so they cannot collide with real orders. Dates are fictional.",
+ "flow": [
+  "new",
+  "quoted",
+  "accepted",
+  "prepaid",
+  "bought",
+  "in_transit",
+  "customs",
+  "in_moscow",
+  "delivery_paid",
+  "shipped",
+  "done"
+ ],
+ "status_ru": {
+  "new": "Новая заявка",
+  "quoted": "Рассчитан",
+  "accepted": "Принят клиентом",
+  "prepaid": "Предоплата 50% (ДЕМО)",
+  "bought": "Выкуплен в США",
+  "in_transit": "В пути (рейс)",
+  "customs": "Таможня",
+  "in_moscow": "В Москве",
+  "delivery_paid": "Доставка оплачена",
+  "shipped": "Передан перевозчику",
+  "done": "Вручён"
+ },
+ "status_en": {
+  "new": "New request",
+  "quoted": "Quoted",
+  "accepted": "Accepted",
+  "prepaid": "50% prepaid (DEMO)",
+  "bought": "Purchased in the US",
+  "in_transit": "In transit (flight)",
+  "customs": "Customs",
+  "in_moscow": "In Moscow",
+  "delivery_paid": "Delivery paid",
+  "shipped": "Shipped",
+  "done": "Delivered"
+ },
+ "tracks": [
+  {
+   "code": "RU-DEMO01",
+   "example": true,
+   "category": "perfume",
+   "item_ru": "Парфюмерия · 0,4 кг",
+   "item_en": "Fragrance · 0.4 kg",
+   "status": "in_transit",
+   "status_ru": "В пути (рейс)",
+   "status_en": "In transit (flight)",
+   "timeline": [
+    {
+     "code": "new",
+     "text_ru": "Новая заявка",
+     "text_en": "New request",
+     "note_ru": "Заявка создана на сайте (пример).",
+     "note_en": "Request created on the site (example).",
+     "at": "2026-12-01T09:00:00Z"
+    },
+    {
+     "code": "quoted",
+     "text_ru": "Рассчитан",
+     "text_en": "Quoted",
+     "note_ru": "Расчёт по курсу ЦБ зафиксирован на 48 часов.",
+     "note_en": "Quote locked at the Bank of Russia rate for 48 hours.",
+     "at": "2026-12-01T09:06:00Z"
+    },
+    {
+     "code": "accepted",
+     "text_ru": "Принят клиентом",
+     "text_en": "Accepted",
+     "note_ru": "Клиент подтвердил расчёт и условия предзаказа.",
+     "note_en": "Customer confirmed the quote and preorder terms.",
+     "at": "2026-12-01T12:06:00Z"
+    },
+    {
+     "code": "prepaid",
+     "text_ru": "Предоплата 50% (ДЕМО)",
+     "text_en": "50% prepaid (DEMO)",
+     "note_ru": "Демо-оплата 50%: деньги не списывались.",
+     "note_en": "50% demo payment: no money was charged.",
+     "at": "2026-12-01T12:18:00Z"
+    },
+    {
+     "code": "bought",
+     "text_ru": "Выкуплен в США",
+     "text_en": "Purchased in the US",
+     "note_ru": "Товар куплен в магазине США, чек сверён с заказом.",
+     "note_en": "Purchased at the US store; receipt matched to the order.",
+     "at": "2026-12-02T18:18:00Z"
+    },
+    {
+     "code": "in_transit",
+     "text_ru": "В пути (рейс)",
+     "text_en": "In transit (flight)",
+     "note_ru": "Товар в чемодане курьера, рейс с пересадкой.",
+     "note_en": "Item is in the courier’s checked bag, connecting flight.",
+     "at": "2026-12-06T18:18:00Z"
+    }
+   ]
+  },
+  {
+   "code": "RU-DEMO02",
+   "example": true,
+   "category": "watches",
+   "item_ru": "Часы · 0,35 кг",
+   "item_en": "Watch · 0.35 kg",
+   "status": "in_moscow",
+   "status_ru": "В Москве",
+   "status_en": "In Moscow",
+   "timeline": [
+    {
+     "code": "new",
+     "text_ru": "Новая заявка",
+     "text_en": "New request",
+     "note_ru": "Заявка создана на сайте (пример).",
+     "note_en": "Request created on the site (example).",
+     "at": "2026-11-18T10:00:00Z"
+    },
+    {
+     "code": "quoted",
+     "text_ru": "Рассчитан",
+     "text_en": "Quoted",
+     "note_ru": "Расчёт по курсу ЦБ зафиксирован на 48 часов.",
+     "note_en": "Quote locked at the Bank of Russia rate for 48 hours.",
+     "at": "2026-11-18T10:06:00Z"
+    },
+    {
+     "code": "accepted",
+     "text_ru": "Принят клиентом",
+     "text_en": "Accepted",
+     "note_ru": "Клиент подтвердил расчёт и условия предзаказа.",
+     "note_en": "Customer confirmed the quote and preorder terms.",
+     "at": "2026-11-18T15:06:00Z"
+    },
+    {
+     "code": "prepaid",
+     "text_ru": "Предоплата 50% (ДЕМО)",
+     "text_en": "50% prepaid (DEMO)",
+     "note_ru": "Демо-оплата 50%: деньги не списывались.",
+     "note_en": "50% demo payment: no money was charged.",
+     "at": "2026-11-18T15:24:00Z"
+    },
+    {
+     "code": "bought",
+     "text_ru": "Выкуплен в США",
+     "text_en": "Purchased in the US",
+     "note_ru": "Товар куплен в магазине США, чек сверён с заказом.",
+     "note_en": "Purchased at the US store; receipt matched to the order.",
+     "at": "2026-11-20T07:24:00Z"
+    },
+    {
+     "code": "in_transit",
+     "text_ru": "В пути (рейс)",
+     "text_en": "In transit (flight)",
+     "note_ru": "Товар в чемодане курьера, рейс с пересадкой.",
+     "note_en": "Item is in the courier’s checked bag, connecting flight.",
+     "at": "2026-11-25T07:24:00Z"
+    },
+    {
+     "code": "customs",
+     "text_ru": "Таможня",
+     "text_en": "Customs",
+     "note_ru": "Прохождение таможенного контроля (пример).",
+     "note_en": "Customs clearance (example).",
+     "at": "2026-11-26T05:24:00Z"
+    },
+    {
+     "code": "in_moscow",
+     "text_ru": "В Москве",
+     "text_en": "In Moscow",
+     "note_ru": "Товар в Москве: проверка, фото, упаковка, замеры.",
+     "note_en": "In Moscow: checked, photographed, packed and measured.",
+     "at": "2026-11-27T11:24:00Z"
+    }
+   ]
+  },
+  {
+   "code": "RU-DEMO03",
+   "example": true,
+   "category": "cosmetics",
+   "item_ru": "Косметика · 0,8 кг",
+   "item_en": "Cosmetics · 0.8 kg",
+   "status": "done",
+   "status_ru": "Вручён",
+   "status_en": "Delivered",
+   "timeline": [
+    {
+     "code": "new",
+     "text_ru": "Новая заявка",
+     "text_en": "New request",
+     "note_ru": "Заявка создана на сайте (пример).",
+     "note_en": "Request created on the site (example).",
+     "at": "2026-11-02T08:00:00Z"
+    },
+    {
+     "code": "quoted",
+     "text_ru": "Рассчитан",
+     "text_en": "Quoted",
+     "note_ru": "Расчёт по курсу ЦБ зафиксирован на 48 часов.",
+     "note_en": "Quote locked at the Bank of Russia rate for 48 hours.",
+     "at": "2026-11-02T08:06:00Z"
+    },
+    {
+     "code": "accepted",
+     "text_ru": "Принят клиентом",
+     "text_en": "Accepted",
+     "note_ru": "Клиент подтвердил расчёт и условия предзаказа.",
+     "note_en": "Customer confirmed the quote and preorder terms.",
+     "at": "2026-11-02T10:06:00Z"
+    },
+    {
+     "code": "prepaid",
+     "text_ru": "Предоплата 50% (ДЕМО)",
+     "text_en": "50% prepaid (DEMO)",
+     "note_ru": "Демо-оплата 50%: деньги не списывались.",
+     "note_en": "50% demo payment: no money was charged.",
+     "at": "2026-11-02T10:18:00Z"
+    },
+    {
+     "code": "bought",
+     "text_ru": "Выкуплен в США",
+     "text_en": "Purchased in the US",
+     "note_ru": "Товар куплен в магазине США, чек сверён с заказом.",
+     "note_en": "Purchased at the US store; receipt matched to the order.",
+     "at": "2026-11-03T12:18:00Z"
+    },
+    {
+     "code": "in_transit",
+     "text_ru": "В пути (рейс)",
+     "text_en": "In transit (flight)",
+     "note_ru": "Товар в чемодане курьера, рейс с пересадкой.",
+     "note_en": "Item is in the courier’s checked bag, connecting flight.",
+     "at": "2026-11-08T02:18:00Z"
+    },
+    {
+     "code": "customs",
+     "text_ru": "Таможня",
+     "text_en": "Customs",
+     "note_ru": "Прохождение таможенного контроля (пример).",
+     "note_en": "Customs clearance (example).",
+     "at": "2026-11-08T22:18:00Z"
+    },
+    {
+     "code": "in_moscow",
+     "text_ru": "В Москве",
+     "text_en": "In Moscow",
+     "note_ru": "Товар в Москве: проверка, фото, упаковка, замеры.",
+     "note_en": "In Moscow: checked, photographed, packed and measured.",
+     "at": "2026-11-10T02:18:00Z"
+    },
+    {
+     "code": "delivery_paid",
+     "text_ru": "Доставка оплачена",
+     "text_en": "Delivery paid",
+     "note_ru": "Остаток и доставка по РФ оплачены (ДЕМО).",
+     "note_en": "Balance and Russian shipping paid (DEMO).",
+     "at": "2026-11-11T04:18:00Z"
+    },
+    {
+     "code": "shipped",
+     "text_ru": "Передан перевозчику",
+     "text_en": "Shipped",
+     "note_ru": "Передан в СДЭК, трек-номер перевозчика выдан (пример).",
+     "note_en": "Handed to CDEK; carrier tracking number issued (example).",
+     "at": "2026-11-12T00:18:00Z"
+    },
+    {
+     "code": "done",
+     "text_ru": "Вручён",
+     "text_en": "Delivered",
+     "note_ru": "Получено в пункте выдачи (пример).",
+     "note_en": "Picked up at the pickup point (example).",
+     "at": "2026-11-14T22:18:00Z"
+    }
+   ]
+  }
+ ]
+}

@@ -13,7 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Lint & test (structure, DEMO label, footnotes, noindex)
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Lint & test (structure, DEMO label, footnotes, noindex, CSP, build diff, node tests, catalog fill)
         run: bash scripts/check.sh
 
   secret-scan:

@@ -1,48 +1,137 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex, nofollow">
-  <title>RUUSA — ДЕМО</title>
-  <style>
-    :root { --accent: #b3261e; --fg: #1d1d1f; --muted: #5f6368; --bg: #fafafa; }
-    * { box-sizing: border-box; }
-    body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); line-height: 1.5; }
-    .demo { background: var(--accent); color: #fff; text-align: center; padding: .5rem 1rem; font-weight: 600; }
-    main { max-width: 860px; margin: 0 auto; padding: 3rem 1.25rem; }
-    h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); margin: 0 0 .5rem; }
-    .lead { color: var(--muted); font-size: 1.1rem; }
-    footer { max-width: 860px; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; font-size: .8rem; color: var(--muted); border-top: 1px solid #ddd; }
-    footer ol { list-style: none; padding: 0; }
-  </style>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="build" content="69fc4966d6">
+<meta name="description" content="ДЕМО-витрина RUUSA: предзаказ товаров из США с доставкой по России.">
+<title>ДЕМО · Товары из США по предзаказу — RUUSA</title>
+<link rel="alternate" hreflang="ru" href="https://agi2027.github.io/RUUSA-SHOP-V0/">
+<link rel="alternate" hreflang="en-US" href="https://agi2027.github.io/RUUSA-SHOP-V0/en/">
+<link rel="alternate" hreflang="x-default" href="https://agi2027.github.io/RUUSA-SHOP-V0/">
+<link rel="stylesheet" href="assets/css/site.css?v=69fc4966d6">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<script type="module" src="assets/js/app.js?v=69fc4966d6"></script>
 </head>
-<body>
-  <div class="demo" role="note">ДЕМО · DEMO — материалы демонстрационные <a href="#fn1" style="color:#fff">*1</a></div>
-  <main>
-    <h1>RUUSA</h1>
-    <p class="lead">Предзаказ оригинальных товаров из США с доставкой по России. Цены — ориентир <a href="#fn2">*2</a>.</p>
-    <p class="lead" lang="en">RUUSA — pre-order authentic US goods with delivery across Russia. Prices are estimates.</p>
-    <p>Сайт в разработке (Pass 1 из 5). Полная витрина, каталог, калькулятор и RU/EN-версия — в Pass 3.</p>
-  </main>
-  <footer data-footnotes>
-    <ol>
-        <li id="fn1"><sup>*1</sup> Все материалы сайта демонстрационные и не являются публичной офертой.</li>
-        <li id="fn2"><sup>*2</sup> Цены и тарифы ориентировочные и не являются предложением.</li>
-        <li id="fn3"><sup>*3</sup> На отдельные товары, включая косметику и электронику, действуют экспортные ограничения США.</li>
-        <li id="fn4"><sup>*4</sup> Товары для продажи подлежат декларированию при ввозе в РФ; нормы личного ввоза к ним не применяются.</li>
-        <li id="fn5"><sup>*5</sup> Для косметики требуются декларации соответствия ЕАЭС и маркировка «Честный ЗНАК».</li>
-        <li id="fn6"><sup>*6</sup> В демо реальные персональные данные не собираются (152-ФЗ).</li>
-        <li id="fn7"><sup>*7</sup> Предоплата требует кассового чека (54-ФЗ).</li>
-        <li id="fn8"><sup>*8</sup> Парфюмерия, аэрозоли, литий и алкоголь подпадают под авиационные ограничения.</li>
-        <li id="fn9"><sup>*9</sup> БАДы и лекарственные средства регулируются отдельно.</li>
-        <li id="fn10"><sup>*10</sup> Оригинальность товаров и права на бренды и изображения требуют документального подтверждения.</li>
-        <li id="fn11"><sup>*11</sup> Перевозка чужих посылок требует проверки содержимого и соблюдения авиационных и таможенных правил.</li>
-        <li id="fn12"><sup>*12</sup> Курс ЦБ РФ показан с датой; расчёт действителен 48 часов.</li>
-        <li id="fn13"><sup>*13</sup> Платёж в демо не списывает средства.</li>
-        <li id="fn14"><sup>*14</sup> Подарочные сертификаты, соцсети и мессенджеры подчиняются условиям платформ.</li>
-        <li id="fn15"><sup>*15</sup> Стоимость и сроки доставки по РФ определяются перевозчиком и уточняются при оформлении.</li>
-    </ol>
-  </footer>
+<body data-page="home">
+<a class="skip" href="#main">Перейти к содержанию</a>
+<div class="demo-banner" role="note"><strong>ДЕМО</strong> · Магазин работает в демонстрационном режиме: цены — ориентир, оплата не списывается, данные не собираются. <a href="legal.html">Подробнее</a> <a class="fnref" href="#fn1" aria-label="сноска 1">*1</a></div>
+<header class="site-header">
+<div class="wrap header-row">
+<a class="logo" href="index.html" aria-label="RUUSA — на главную"><span class="logo-tag" aria-hidden="true">RU✈US</span><span class="logo-text">RUUSA</span></a>
+<button class="menu-btn" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-nav" hidden>Меню</button>
+<nav id="site-nav" class="site-nav" aria-label="Основное меню">
+<ul><li><a href="catalog/index.html">Каталог</a></li><li><a href="how-it-works.html">Как это работает</a></li><li><a href="calculator.html">Калькулятор</a></li><li><a href="flights.html">Рейсы</a></li><li><a href="track.html">Трекинг</a></li><li><a href="delivery.html">Доставка</a></li><li><a href="gift-cards.html">Сертификаты</a></li><li><a href="faq.html">Вопросы</a></li><li><a href="favorites.html">♡ Избранное<span data-fav-count></span></a></li></ul>
+<ul class="nav-aux">
+<li><a href="en/index.html" data-lang-switch hreflang="en-US" lang="en-US">English</a></li>
+<li><a class="bv-link" href="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/">Beauty Vibe →</a></li>
+</ul>
+</nav>
+</div>
+</header>
+<p class="core-status wrap" data-core-status role="status" aria-live="polite">Курс ЦБ РФ на дату публикации сайта: 82,7961 ₽/$ · 2026-12-10 <a class="fnref" href="#fn12" aria-label="сноска 12">*12</a></p>
+<main id="main" tabindex="-1" class="wrap">
+<section class="hero" aria-labelledby="h1">
+<div class="hero-text">
+<p class="eyebrow">Нью-Йорк → Москва · в чемодане курьера</p>
+<h1 id="h1">Товары из США — с личной доставкой в чемодане</h1>
+<p class="lead">Предзаказ: вы платите 50%, мы покупаем в США и привозим ближайшим рейсом. Остаток и доставка по России — когда товар в Москве. <a class="fnref" href="#fn2" aria-label="сноска 2">*2</a></p>
+<p class="cta-row"><a class="btn btn-primary" href="request.html">Рассчитать по ссылке</a> <a class="btn" href="catalog/index.html">Смотреть каталог</a></p>
+</div>
+<div class="hero-art" aria-hidden="true"><svg viewBox="0 0 320 200" class="hero-svg" focusable="false"><rect x="0" y="0" width="320" height="200" rx="14" fill="#0E1B2C"/>
+<path d="M40 150 Q160 20 280 150" fill="none" stroke="#F2B705" stroke-width="2" stroke-dasharray="6 6"/>
+<text x="30" y="178" fill="#F6F3EC" font-size="18" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700">JFK</text>
+<text x="246" y="178" fill="#F6F3EC" font-size="18" font-family="ui-monospace, Menlo, Consolas, monospace" font-weight="700">MOW</text>
+<path d="M152 64 l16 6 l-16 6 l4 -6 z" fill="#F2B705"/>
+<rect x="112" y="96" width="96" height="62" rx="8" fill="#C2401F"/><rect x="140" y="84" width="40" height="14" rx="4" fill="none" stroke="#C2401F" stroke-width="5"/>
+<rect x="124" y="108" width="40" height="22" rx="2" fill="#F6F3EC"/><text x="144" y="123" fill="#0E1B2C" font-size="10" text-anchor="middle" font-family="ui-monospace, Menlo, Consolas, monospace">RUUSA</text>
+<rect x="250" y="14" width="56" height="20" rx="3" fill="#C2401F"/><text x="278" y="28" fill="#FFFFFF" font-size="12" font-weight="700" text-anchor="middle" font-family="system-ui, sans-serif">ДЕМО</text></svg></div>
+</section>
+<section class="flight-strip" aria-labelledby="fs-h" data-next-flight>
+<h2 id="fs-h" class="visually-hidden">Ближайший рейс</h2>
+<p data-flight-text>Ближайший рейс: загружаем данные…</p>
+<p><a href="flights.html">Все рейсы и загрузка чемодана</a></p>
+</section>
+<section aria-labelledby="steps-h"><h2 id="steps-h">Как это работает — 6 шагов</h2>
+<ol class="steps">
+<li><strong>Ссылка или товар</strong><span>Выберите в каталоге или пришлите ссылку на магазин США.</span></li>
+<li><strong>Расчёт и предоплата 50%</strong><span>Цена по курсу ЦБ, расчёт держится 48 часов. <a class="fnref" href="#fn12" aria-label="сноска 12">*12</a></span></li>
+<li><strong>Покупка в США</strong><span>Покупаем сами — вам не нужна американская карта.</span></li>
+<li><strong>Рейс в чемодане</strong><span>Обычный пассажирский рейс с пересадкой, 2–4 раза в месяц.</span></li>
+<li><strong>Москва: проверка</strong><span>Сверяем с заказом, фотографируем, упаковываем.</span></li>
+<li><strong>Доставка по России</strong><span>СДЭК до пункта выдачи или курьером. <a class="fnref" href="#fn15" aria-label="сноска 15">*15</a></span></li>
+</ol></section>
+<section aria-labelledby="cats-h"><h2 id="cats-h">Что выгоднее всего везти в чемодане</h2>
+<ul class="tiles"><li class="tile tile-perfume"><a href="catalog/perfume/index.html"><span class="tile-title">Парфюмерия</span><span class="tile-meta">16 позиций · работа 70–90%</span></a></li><li class="tile tile-cosmetics"><a href="catalog/cosmetics/index.html"><span class="tile-title">Косметика</span><span class="tile-meta">18 позиций · работа 80–100%</span></a></li><li class="tile tile-watches"><a href="catalog/watches/index.html"><span class="tile-title">Часы и аксессуары</span><span class="tile-meta">11 позиций · работа 50–70%</span></a></li><li class="tile tile-gadgets"><a href="catalog/gadgets/index.html"><span class="tile-title">Смартфоны и гаджеты</span><span class="tile-meta">12 позиций · работа 50–65%</span></a></li><li class="tile tile-jewelry"><a href="catalog/jewelry/index.html"><span class="tile-title">Ювелирные изделия</span><span class="tile-meta">11 позиций · работа 50–70%</span></a></li></ul>
+<p><a href="catalog/index.html">Все 10 категорий</a></p></section>
+<section class="why" aria-labelledby="why-h"><h2 id="why-h">Да, мы дороже посредника</h2>
+<p>Работа RUUSA — 50–100% к цене в магазине США, и мы показываем её отдельной строкой. За это вы получаете покупку без американской карты, перевозку того, что посредники не везут (например, парфюмерию), проверку в Москве и дату рейса вместо «≈14 дней». <a class="fnref" href="#fn2" aria-label="сноска 2">*2</a></p>
+<p><a href="how-it-works.html">За что вы платите и когда выгоднее посредник</a></p></section>
+<section class="mini-calc" aria-labelledby="mc-h"><h2 id="mc-h">Быстрый расчёт</h2>
+<form data-mini-calc class="row-form">
+<div class="f-field"><label for="mc-usd">Цена в магазине США, $</label><input id="mc-usd" name="usd" inputmode="decimal" value="200" autocomplete="off"></div>
+<div class="f-field"><label for="mc-cat">Категория</label><select id="mc-cat" name="cat"><option value="cosmetics">Косметика</option><option value="perfume" selected>Парфюмерия</option><option value="vitamins">Витамины и БАДы</option><option value="apparel">Одежда и обувь</option><option value="watches">Часы и аксессуары</option><option value="jewelry">Ювелирные изделия</option><option value="gadgets">Смартфоны и гаджеты</option><option value="other">Другое</option><option value="parcel">Посылка</option></select></div>
+</form>
+<div data-mini-out role="status" aria-live="polite" class="mini-out"></div>
+<p><a href="calculator.html">Полный калькулятор с весом и фиксацией расчёта</a></p></section>
+<section class="bv-band" aria-labelledby="bv-h"><h2 id="bv-h">Beauty Vibe</h2>
+<p>Косметика и ароматы — в нашем партнёрском бьюти-магазине Beauty Vibe. Заказы из него оформляются здесь, в RUUSA.</p>
+<p><a class="btn" href="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/">Перейти в Beauty Vibe →</a></p></section>
+<section class="gift-band" aria-labelledby="gb-h"><h2 id="gb-h">Подарите выбор из США</h2>
+<p>Сертификат RUUSA: получатель сам выберет товар, мы привезём. В ДЕМО код не действителен. <a class="fnref" href="#fn14" aria-label="сноска 14">*14</a></p>
+<p><a class="btn" href="gift-cards.html">Сертификаты RUUSA</a></p></section>
+<section aria-labelledby="faq-h"><h2 id="faq-h">Частые вопросы</h2>
+<details class="faq"><summary>Почему у вас дороже, чем у посредника?</summary><div class="faq-a"><p>Мы покупаем товар сами, везём то, что посредники не отправляют (например, парфюмерию), проверяем в Москве и даём дату рейса. Работа RUUSA — 50–100% и показана отдельной строкой. <a href="how-it-works.html">Подробно</a></p></div></details>
+<details class="faq"><summary>Что входит в цену?</summary><div class="faq-a"><p>Цена товара в магазине США по курсу ЦБ и работа RUUSA (выкуп, рейс, проверка, упаковка). Не входят: доставка по РФ, таможенные платежи и налог штата США. <a class="fnref" href="#fn2" aria-label="сноска 2">*2</a> <a class="fnref" href="#fn4" aria-label="сноска 4">*4</a> <a class="fnref" href="#fn15" aria-label="сноска 15">*15</a></p></div></details>
+<details class="faq"><summary>Когда платить остаток?</summary><div class="faq-a"><p>Предоплата 50% — при заказе, остаток 50% и доставка по РФ — когда товар в Москве и проверен.</p></div></details>
+<details class="faq"><summary>Что если курс изменится?</summary><div class="faq-a"><p>Расчёт фиксируется на 48 часов. После — пересчёт по курсу ЦБ на новую дату. <a class="fnref" href="#fn12" aria-label="сноска 12">*12</a></p></div></details>
+<details class="faq"><summary>Как часто рейсы?</summary><div class="faq-a"><p>2–4 раза в месяц. Приём заказов на рейс закрывается за 3 дня до вылета (допущение ДЕМО). <a href="flights.html">Рейсы</a></p></div></details>
+<p><a href="faq.html">Все вопросы</a></p></section>
+<section class="reviews" aria-labelledby="rv-h"><h2 id="rv-h">Отзывы</h2>
+<p>Отзывы появятся после первых реальных заказов. Мы не публикуем выдуманные отзывы и счётчики клиентов.</p></section>
+<p class="js-error" data-js-error hidden></p>
+</main>
+<footer class="site-footer">
+<div class="wrap">
+<nav class="footer-nav" aria-label="Разделы сайта">
+<ul>
+<li><a href="catalog/index.html">Каталог</a></li>
+<li><a href="how-it-works.html">Как это работает</a></li>
+<li><a href="request.html">Заказ по ссылке</a></li>
+<li><a href="parcel.html">Посылка (ДЕМО)</a></li>
+<li><a href="compare.html">Сравнение</a></li>
+<li><a href="faq.html">Вопросы и ответы</a></li>
+<li><a href="legal.html">Правовой статус</a></li>
+<li><a href="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/">Beauty Vibe — партнёрский бьюти-магазин</a></li>
+</ul>
+</nav>
+<p class="footer-demo"><strong>ДЕМО-версия.</strong> Данные не собираются <a class="fnref" href="#fn6" aria-label="сноска 6">*6</a>. Изображения — условные заглушки, названия брендов приведены только для описания товара <a class="fnref" href="#fn10" aria-label="сноска 10">*10</a>.</p>
+<section class="footnotes" data-footnotes="2,12,13,15,1,3,4,5,6,7,8,9,10,11,14" aria-labelledby="fn-h">
+<h2 id="fn-h">Сноски</h2>
+<p class="small">Сначала — сноски, относящиеся к этой странице. <a href="legal.html">Пояснения ко всем сноскам</a></p>
+<ol>
+<li id="fn2" class="rel"><span class="fn-n">*2</span> Цены и тарифы ориентировочные и не являются предложением.</li>
+<li id="fn12" class="rel"><span class="fn-n">*12</span> Курс ЦБ РФ показан с датой; расчёт действителен 48 часов.</li>
+<li id="fn13" class="rel"><span class="fn-n">*13</span> Платёж в демо не списывает средства.</li>
+<li id="fn15" class="rel"><span class="fn-n">*15</span> Стоимость и сроки доставки по РФ определяются перевозчиком и уточняются при оформлении.</li>
+<li id="fn1" class="rel"><span class="fn-n">*1</span> Все материалы сайта демонстрационные и не являются публичной офертой.</li>
+<li id="fn3"><span class="fn-n">*3</span> На отдельные товары, включая косметику и электронику, действуют экспортные ограничения США.</li>
+<li id="fn4"><span class="fn-n">*4</span> Товары для продажи подлежат декларированию при ввозе в РФ; нормы личного ввоза к ним не применяются.</li>
+<li id="fn5"><span class="fn-n">*5</span> Для косметики требуются декларации соответствия ЕАЭС и маркировка «Честный ЗНАК».</li>
+<li id="fn6"><span class="fn-n">*6</span> В демо реальные персональные данные не собираются (152-ФЗ).</li>
+<li id="fn7"><span class="fn-n">*7</span> Предоплата требует кассового чека (54-ФЗ).</li>
+<li id="fn8"><span class="fn-n">*8</span> Парфюмерия, аэрозоли, литий и алкоголь подпадают под авиационные ограничения.</li>
+<li id="fn9"><span class="fn-n">*9</span> БАДы и лекарственные средства регулируются отдельно.</li>
+<li id="fn10"><span class="fn-n">*10</span> Оригинальность товаров и права на бренды и изображения требуют документального подтверждения.</li>
+<li id="fn11"><span class="fn-n">*11</span> Перевозка чужих посылок требует проверки содержимого и соблюдения авиационных и таможенных правил.</li>
+<li id="fn14"><span class="fn-n">*14</span> Подарочные сертификаты, соцсети и мессенджеры подчиняются условиям платформ.</li>
+</ol>
+</section>
+<p class="small muted">RUUSA · демонстрационный проект · 2026 · <a href="https://github.com/AGI2027/RUUSA-SHOP-V0">исходный код</a></p>
+</div>
+</footer>
 </body>
 </html>
