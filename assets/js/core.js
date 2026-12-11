@@ -2,9 +2,10 @@
 // Правило: DOM только через createElement/textContent/setAttribute. Разметку из строк не собираем никогда.
 import { quote, kToFixed, kToNumber } from './money.js';
 import { STR } from './i18n.js';
+import { PUBLIC_API } from './config.js';
 
 export const LANG = document.documentElement.lang.startsWith('en') ? 'en' : 'ru';
-export const API = 'https://ruusashop.pplx.app/port/8000/api/public';
+export const API = PUBLIC_API; // адрес — только в config.js
 export const VERSION = document.querySelector('meta[name="build"]')?.content || 'dev';
 /** Корень сайта (…/RUUSA-SHOP-V0/) вычисляется от адреса модуля: assets/js/core.js → ../../ */
 export const ROOT = new URL('../../', import.meta.url);
@@ -130,7 +131,7 @@ export function updateFavCount() {
   for (const x of $$('[data-fav-count]')) x.textContent = n ? ' (' + n + ')' : '';
 }
 export function rememberOrder(code) {
-  const list = store.get('orders', []).filter((c) => c !== code && /^RU-[A-Z0-9]{6}$/.test(c));
+  const list = store.get('orders', []).filter((c) => c !== code && /^(RU|L)-[A-Z0-9]{6}$/.test(c));
   list.unshift(code); store.set('orders', list.slice(0, 5));
 }
 

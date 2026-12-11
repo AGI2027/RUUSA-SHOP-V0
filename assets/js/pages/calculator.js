@@ -1,7 +1,8 @@
 // Калькулятор: локальный расчёт (half-up до копейки) → кнопка «Оставить заявку» с price_usd и категорией.
 import { $, el, t, loadCatalog, onFx, fxState, rub, rub0, usd, fxFmt, dateFmt, num, field } from '../core.js';
 import { quote, boundsErrors, isGolden, volumetricKg, chargeableKg, kToNumber } from '../money.js';
-import { prefillLead, HUB_API } from '../lead.js';
+import { prefillLead } from '../lead.js';
+import { HUB_API } from '../config.js';
 
 /** Подтверждение расчёта сервером (POST {HUB}/quote). Любая ошибка → null, остаётся локальная формула. */
 export async function serverQuote(priceUsd, category, { timeout = 8000 } = {}) {

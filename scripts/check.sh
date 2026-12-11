@@ -5,13 +5,12 @@ set -euo pipefail
 fail=0
 err() { echo "FAIL: $*"; fail=1; }
 
-# Хост API заявок — единственная константа LEADS_API в assets/js/lead.js
-API_URL=$(grep -oE "^export const LEADS_API = '[^']+'" assets/js/lead.js | cut -d"'" -f2)
-API_ORIGIN=$(echo "$API_URL" | grep -oE '^https://[^/]+')
-[ -n "$API_ORIGIN" ] || err "LEADS_API constant not found in assets/js/lead.js"
+# Хост бэкенда — единственная константа SERVICE_ORIGIN в assets/js/config.js
+API_ORIGIN=$(grep -oE "^export const SERVICE_ORIGIN = 'https://[a-z0-9.-]+'" assets/js/config.js | cut -d"'" -f2)
+[ -n "$API_ORIGIN" ] || err "SERVICE_ORIGIN constant not found in assets/js/config.js"
 
 for f in README.md SECURITY.md NOTICE .gitignore .github/CODEOWNERS index.html en/index.html 404.html robots.txt \
-  sitemap.xml assets/img/og.png assets/js/lead.js scripts/build.mjs scripts/pages.mjs data/catalog.json data/demo-tracks.json tests/pricing.test.mjs; do
+  sitemap.xml assets/img/og.png assets/js/lead.js assets/js/config.js assets/js/chat.js assets/js/contacts.js assets/css/chat.css scripts/build.mjs scripts/pages.mjs data/catalog.json data/demo-tracks.json tests/pricing.test.mjs; do
   [ -e "$f" ] || err "MISSING: $f"
 done
 
@@ -37,13 +36,19 @@ while IFS= read -r f; do
   # без инлайн-скриптов и стилей (CSP), без полей персональных данных
   if grep -Eq '<script( [^>]*)?>' "$f" && grep -E '<script' "$f" | grep -v 'type="application/ld+json"' | grep -vq 'src='; then err "INLINE SCRIPT: $f"; fi
   grep -Eq '<style|[[:space:]]style="' "$f" && err "INLINE STYLE: $f"
-  grep -Eqi 'type="(email|password)"|autocomplete="(email|cc-)' "$f" && err "PII FIELD: $f"
-  # поля контакта — только в форме заявки со строкой согласия (без чекбокса) и ссылкой на legal.html#pd
-  if grep -q 'name="contact"' "$f"; then
-    grep -q 'name="consent"' "$f" && err "CONSENT CHECKBOX PRESENT: $f"
-    grep -q 'class="consent-note"><span aria-hidden="true">✅</span>' "$f" || err "LEAD FORM WITHOUT CONSENT NOTE: $f"
-    grep -q 'legal.html#pd' "$f" || err "LEAD FORM WITHOUT PD LINK: $f"
+  grep -Eqi 'type="password"|autocomplete="cc-' "$f" && err "PII FIELD: $f"
+  if grep -Eqi 'type="email"' "$f" && ! grep -q 'name="telegram"' "$f"; then err "EMAIL FIELD OUTSIDE LEAD FORM: $f"; fi
+  grep -q 'name="consent"' "$f" && err "CONSENT CHECKBOX PRESENT: $f"
+  # форма заявки: группа каналов со звёздочкой, email без звёздочки, строка о конфиденциальности (без чекбокса)
+  if grep -q 'name="telegram"' "$f"; then
+    for n in whatsapp max phone email; do grep -q "name=\"$n\"" "$f" || err "LEAD FORM WITHOUT $n: $f"; done
+    grep -q '<span class="req" aria-hidden="true">\*</span>' "$f" || err "CONTACT GROUP WITHOUT ASTERISK: $f"
+    grep -Eq 'class="consent-note">[^<]*(конфиденциальности|privacy)[^<]*<span aria-hidden="true">✅</span>' "$f" || err "LEAD FORM WITHOUT PRIVACY NOTE: $f"
+    grep -q 'name="contact_method"' "$f" && err "OLD CONTACT RADIO: $f"
   fi
+  # виджет «Руслан — ИИ-менеджер» — на каждой странице
+  [ "$(grep -o 'data-ruslan ' "$f" | wc -l)" = 1 ] || err "CHAT WIDGET MOUNT: $f"
+  grep -q 'assets/css/chat.css' "$f" || err "CHAT CSS: $f"
   # service worker регистрируется только из assets/js/app.js, не из HTML
   grep -q 'serviceWorker' "$f" && err "SERVICE WORKER IN HTML: $f"
   grep -q '<link rel="manifest"' "$f" || err "NO MANIFEST LINK: $f"
@@ -65,7 +70,7 @@ if git ls-files | grep -E '(^|/)\.env($|\.)|\.pem$|\.key$|\.sqlite3?$'; then err
 if grep -rnE 'innerHTML|outerHTML|insertAdjacentHTML|document\.write|\beval\(|new Function\(' assets/js; then err "UNSAFE DOM/EVAL IN assets/js"; fi
 if git ls-files '*.html' '*.css' '*.js' | xargs grep -lE '(src|href)="https?://(cdn|fonts|unpkg|ajax)' 2>/dev/null; then err "EXTERNAL CDN"; fi
 grep -q "credentials: 'omit'" assets/js/core.js || err "fetch must use credentials:'omit'"
-for f in assets/js/pages/track.js assets/js/pages/calculator.js; do
+for f in assets/js/pages/track.js assets/js/pages/calculator.js assets/js/chat.js; do
   grep -q "credentials: 'omit'" "$f" || err "fetch must use credentials:'omit': $f"
 done
 # 4. PWA: sw.js собран из шаблона, network-first для HTML, без кеширования чужих доменов
@@ -76,8 +81,9 @@ grep -q "credentials: 'omit'" assets/js/lead.js || err "lead fetch must use cred
 grep -q 'Sitemap: https://agi2027.github.io/RUUSA-SHOP-V0/sitemap.xml' robots.txt || err "robots.txt lacks Sitemap"
 grep -q '^Allow: /$' robots.txt || err "robots.txt lacks Allow: /"
 grep -q '^Disallow: /' robots.txt && err "robots.txt Disallow present"
-echo "$API_URL" | grep -Eq '^https://[a-z0-9.-]+/port/8000/api/app/leads$' || err "LEAD API URL: $API_URL"
-[ "$(grep -rl '/api/app/leads' assets/js scripts/build.mjs scripts/pages.mjs | wc -l)" = 1 ] || err "API URL must be defined once (assets/js/lead.js)"
+# адрес API — только в config.js; старых доменов нет
+[ "$(grep -rlE 'https://[a-z0-9.-]+\.pplx\.app' assets/js scripts | wc -l)" = 1 ] || err "API HOST MUST BE ONLY IN assets/js/config.js"
+if git ls-files | grep -v '^docs/' | xargs grep -lE 'ruusa-hub\.pplx\.app|ruusashop\.pplx\.app' 2>/dev/null; then err "OLD API HOSTS"; fi
 [ "$(grep -c '<url>' sitemap.xml)" = "$(grep -c '<lastmod>' sitemap.xml)" ] || err "SITEMAP lastmod missing"
 grep -q '"@type":"Organization"' index.html en/index.html || err "NO JSON-LD Organization"
 for f in index.html en/index.html; do grep -q '"@type":"WebSite"' "$f" || err "NO JSON-LD WebSite: $f"; done

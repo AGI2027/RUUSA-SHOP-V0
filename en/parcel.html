@@ -2,11 +2,11 @@
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ruusashop.pplx.app https://ruusa-hub.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://adminruusa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="build" content="37077ab68f">
+<meta name="build" content="7b4e223f79">
 <meta name="description" content="We hand-carry personal items and documents between the US and Moscow. Send a request and a manager will share the details.">
 <title>Parcel service — RUUSA</title>
 <link rel="canonical" href="https://agi2027.github.io/RUUSA-SHOP-V0/en/parcel.html">
@@ -27,13 +27,14 @@
 <link rel="alternate" hreflang="ru" href="https://agi2027.github.io/RUUSA-SHOP-V0/parcel.html">
 <link rel="alternate" hreflang="en-US" href="https://agi2027.github.io/RUUSA-SHOP-V0/en/parcel.html">
 <link rel="alternate" hreflang="x-default" href="https://agi2027.github.io/RUUSA-SHOP-V0/parcel.html">
-<link rel="stylesheet" href="../assets/css/site.css?v=37077ab68f">
+<link rel="stylesheet" href="../assets/css/site.css?v=7b4e223f79">
+<link rel="stylesheet" href="../assets/css/chat.css?v=7b4e223f79">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0E1B2C">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../assets/img/icon-180.png">
-<script src="../assets/js/early.js?v=37077ab68f"></script>
-<script type="module" src="../assets/js/app.js?v=37077ab68f"></script>
+<script src="../assets/js/early.js?v=7b4e223f79"></script>
+<script type="module" src="../assets/js/app.js?v=7b4e223f79"></script>
 </head>
 <body data-page="parcel" data-key="parcel">
 <a class="skip" href="#main">Skip to content</a>
@@ -70,22 +71,23 @@
 <textarea id="ld-what" name="what" rows="3" minlength="3" maxlength="1000" required aria-describedby="ld-what-e" placeholder="E.g. a 1 kg document folder, New York → Moscow"></textarea>
 <p class="error" id="ld-what-e" data-err="what" hidden></p></div>
 
-<fieldset class="f-field contact-set"><legend>How to reach you</legend>
-<div class="seg">
-<span class="check"><input type="radio" name="contact_method" id="ld-m-tg" value="telegram" checked><label for="ld-m-tg">Telegram</label></span>
-<span class="check"><input type="radio" name="contact_method" id="ld-m-ph" value="phone"><label for="ld-m-ph">Phone</label></span>
+<fieldset class="f-field contact-set" name="contacts" aria-describedby="ld-contacts-h ld-contacts-e"><legend>How to reach you <span class="req" aria-hidden="true">*</span><span class="visually-hidden"> (at least one is needed)</span></legend>
+<p class="hint" id="ld-contacts-h">Fill in at least one field, and a manager will reply where it suits you.</p>
+<div class="contact-grid">
+<div><label for="ld-tg">Telegram</label><input id="ld-tg" name="telegram" maxlength="64" autocomplete="off" spellcheck="false" placeholder="@username"></div>
+<div><label for="ld-wa">WhatsApp</label><input id="ld-wa" name="whatsapp" maxlength="32" inputmode="tel" autocomplete="off" placeholder="+7 900 000-00-00"></div>
+<div><label for="ld-max">MAX</label><input id="ld-max" name="max" maxlength="64" autocomplete="off" spellcheck="false" placeholder="phone or username"></div>
+<div><label for="ld-phone">Phone</label><input id="ld-phone" name="phone" type="tel" maxlength="32" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00"></div>
 </div>
-<label class="label" for="ld-contact" data-contact-label>Your Telegram @username</label>
-<input id="ld-contact" name="contact" required aria-required="true" autocomplete="off" maxlength="64" placeholder="@username" aria-describedby="ld-contact-h ld-contact-e">
-<p class="hint" id="ld-contact-h" data-contact-hint>After sending, open the request in Telegram and the manager will reply there.</p>
-<p class="error" id="ld-contact-e" data-err="contact" hidden></p>
+<p class="error" id="ld-contacts-e" data-err="contacts" role="alert" hidden></p>
 </fieldset>
-<div class="f-field"><label for="ld-name">Name (optional)</label><input id="ld-name" name="name" maxlength="80" autocomplete="given-name"></div>
+<div class="f-field"><label for="ld-email">Email (optional)</label><input id="ld-email" name="email" type="email" maxlength="120" inputmode="email" autocomplete="email" aria-describedby="ld-email-e"><p class="error" id="ld-email-e" data-err="email" hidden></p></div>
+<div class="f-field"><label for="ld-name">Name (optional)</label><input id="ld-name" name="name" maxlength="60" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="ld-website">Website</label><input id="ld-website" name="website" tabindex="-1" autocomplete="off"></div>
 <input type="hidden" name="category" value="parcel"><input type="hidden" name="product_slug" value=""><input type="hidden" name="price_usd" value="">
 
-<p class="cta-row"><button class="btn btn-primary" type="submit" data-lead-btn>Send request</button> <a class="btn btn-tg" href="https://t.me/ruusa_bot?start=site_parcel" rel="noopener" data-tg>Message us on Telegram</a></p>
-<p class="consent-note"><span aria-hidden="true">✅</span> By sending a request, you agree to RUUSA processing your data to handle your order. <a href="legal.html#pd">Details</a></p>
+<p class="cta-row"><button class="btn btn-primary" type="submit" data-lead-btn>Send request</button> <button class="btn btn-ghost" type="button" data-chat-open>Ask Ruslan in chat</button></p>
+<p class="consent-note">We care about your privacy. Our company does not store your personal data or share it with third parties. <span aria-hidden="true">✅</span></p>
 </form>
 <div class="lead-out" data-lead-out role="status" aria-live="polite"></div>
 </section>
@@ -94,12 +96,14 @@
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<section class="footer-tg" aria-labelledby="ftg-h"><h2 id="ftg-h" class="h3">RUUSA on Telegram</h2>
+<section class="footer-tg" aria-labelledby="ftg-h"><h2 id="ftg-h" class="h3">Contact RUUSA</h2>
 <ul class="tg-links">
 <li><a href="https://t.me/ruusa_bot">Bot @ruusa_bot — requests and quotes</a></li>
 <li><a href="https://t.me/ruusashop">Channel @ruusashop — new arrivals and flights</a></li>
 <li><a href="https://t.me/ruusagroup">Chat @ruusagroup — questions and community</a></li>
-</ul></section>
+</ul>
+<p class="small">The site has everything you need: requests, quotes, tracking and the chat with Ruslan, right here. Telegram, VK and OK are extra channels.</p>
+<div class="footer-channels" data-channels="site_parcel"></div></section>
 <nav class="footer-nav" aria-label="Site sections">
 <ul>
 <li><a href="catalog/index.html">Catalog</a></li>
@@ -115,6 +119,7 @@
 <p class="small footer-meta">RUUSA · 2026 · <span class="demo-tag" data-demo-label>Demo version</span> · <a href="https://github.com/AGI2027/RUUSA-SHOP-V0">source code</a></p>
 </div>
 </footer>
+<div class="rc-root" data-ruslan data-channel="site_ruusa" data-track-href="track.html" data-lead-href="request.html#lead"></div>
 <div class="sticky-cta" data-sticky-cta>
 <a class="btn btn-primary" href="#lead" data-lead-open>Send a request</a>
 <a class="btn btn-tg" href="https://t.me/ruusa_bot?start=site_parcel" rel="noopener" data-tg>Telegram</a>

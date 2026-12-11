@@ -1,7 +1,8 @@
 // Трекинг: бот-хаб RUUSA (GET {HUB}/track/{code}, коды L-XXXXXX заявок и RU-XXXXXX заказов) → резерв: публичный API
 // витрины для RU-кодов; статические примеры RU-DEMO01..03 из data/demo-tracks.json.
 import { $, el, t, pick, api, apiErrorText, loadJson, normCode, FLOW, store, mskFmt, pageUrl, append, safeUrl, ApiError } from '../core.js';
-import { HUB_API } from '../lead.js';
+import { HUB_API } from '../config.js';
+import { initChannels } from '../extras.js';
 
 // Этапы заявки/заказа в бот-хабе (bot_hub/server/core.py STATUSES); lost/duplicate — без шкалы.
 export const LEAD_FLOW = ['new', 'taken', 'contacted', 'quoted', 'won', 'paid', 'bought', 'shipped', 'arrived', 'sent_ru', 'done'];
@@ -93,7 +94,7 @@ export default async function () {
   if (demo) for (const s of demo.flow) names[s] = pick(demo.status_ru[s], demo.status_en[s]);
 
   function drawRecent() {
-    const list = store.get('orders', []).filter((c) => /^RU-[A-Z0-9]{6}$/.test(c));
+    const list = store.get('orders', []).filter((c) => /^(RU|L)-[A-Z0-9]{6}$/.test(c));
     recent.replaceChildren();
     if (!list.length) return;
     append(recent, [t('tr_recent'), ' ', list.flatMap((c, i) => [i ? ', ' : '', el('a', { href: '#' + c }, c)])]);
@@ -122,7 +123,9 @@ export default async function () {
       render(out, d, { demo: false, names, label: typeof d.label === 'string' && !/^(ДЕМО|DEMO|Пример|Example)$/.test(d.label) ? d.label : '' });
     } catch (e) {
       const msg = e && e.kind === 'notfound' ? t('tr_not_found') : apiErrorText(e);
-      out.replaceChildren(el('p', { class: 'msg-err' }, msg), el('p', { class: 'small' }, t('tr_try_demo')));
+      const fb = el('div', { 'data-channels': 'track_' + code });
+      out.replaceChildren(el('p', { class: 'msg-err' }, msg), el('p', { class: 'small' }, t('tr_try_demo')), fb);
+      initChannels(out);
     } finally { inflight = false; }
   }
   form.addEventListener('submit', (e) => {
@@ -131,5 +134,7 @@ export default async function () {
     if (code && location.hash !== '#' + code) location.hash = code; else show(input.value);
   });
   window.addEventListener('hashchange', () => { if (location.hash.length > 1) show(decodeURIComponent(location.hash.slice(1))); });
+  const qcode = new URLSearchParams(location.search).get('code');
   if (location.hash.length > 1) show(decodeURIComponent(location.hash.slice(1)));
+  else if (qcode) show(qcode);
 }

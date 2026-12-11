@@ -53,9 +53,10 @@ test('Telegram deep links match client bot /start parsing (prod_<slug>, ≤64 ch
   assert.ok(read('assets/js/pages/product.js').includes("tgStart('prod_' + it.slug)"));
 });
 
-test('track + quote use the hub API derived from the single LEADS_API constant', () => {
-  const lead = read('assets/js/lead.js');
-  assert.match(lead, /export const HUB_API = LEADS_API\.replace\(/);
+test('track + quote use the hub API from config.js (single SERVICE_ORIGIN)', () => {
+  const cfg = read('assets/js/config.js');
+  assert.match(cfg, /export const HUB_API = SERVICE \+ '\/hub\/api\/app';/);
+  assert.match(cfg, /export const LEADS_API = HUB_API \+ '\/leads';/);
   const tr = read('assets/js/pages/track.js');
   assert.ok(tr.includes("HUB_API + '/track/' + encodeURIComponent(code)"));
   assert.ok(tr.includes('L-[A-Z0-9]{6}'));

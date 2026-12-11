@@ -8,8 +8,8 @@
 Адреса и токен — только из переменных окружения, токен в лог не выводится.
   RUUSA_SITE   (по умолчанию https://agi2027.github.io/RUUSA-SHOP-V0/)
   BVS_SITE     (по умолчанию https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/)
-  RUUSA_API    (по умолчанию https://ruusashop.pplx.app/port/8000/api)
-  ADMIN_URL    (по умолчанию https://ruusashop.pplx.app/)
+  RUUSA_API    (по умолчанию https://adminruusa.pplx.app/port/8000/api)
+  ADMIN_URL    (по умолчанию https://adminruusa.pplx.app/)
   ADMIN_TOKEN  — токен admin (необязательно; без него шаг админки пропускается)
   E2E_SLUG     — товар для предзаказа (по умолчанию rare-beauty-blush-set)
   E2E_OUT      — куда записать JSON-результат (по умолчанию e2e-result.json)
@@ -32,8 +32,8 @@ from playwright.async_api import async_playwright
 
 SITE = os.environ.get("RUUSA_SITE", "https://agi2027.github.io/RUUSA-SHOP-V0/").rstrip("/") + "/"
 BVS = os.environ.get("BVS_SITE", "https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/").rstrip("/") + "/"
-API = os.environ.get("RUUSA_API", "https://ruusashop.pplx.app/port/8000/api").rstrip("/")
-ADMIN = os.environ.get("ADMIN_URL", "https://ruusashop.pplx.app/").rstrip("/") + "/"
+API = os.environ.get("RUUSA_API", "https://adminruusa.pplx.app/port/8000/api").rstrip("/")
+ADMIN = os.environ.get("ADMIN_URL", "https://adminruusa.pplx.app/").rstrip("/") + "/"
 TOKEN = os.environ.get("ADMIN_TOKEN", "")
 SLUG = os.environ.get("E2E_SLUG", "rare-beauty-blush-set")
 OUT = os.environ.get("E2E_OUT", "e2e-result.json")

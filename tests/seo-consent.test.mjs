@@ -21,19 +21,19 @@ test('pages are indexable; robots.txt allows crawling with Sitemap; sitemap has 
   for (const f of ['index.html', 'en/index.html']) assert.match(read(f), /"@type":"Organization"[^<]*"name":"RUUSA"[^<]*"@type":"WebSite"/, f);
 });
 
-test('lead API host is one constant mirrored in CSP; consent is a note, not a checkbox', () => {
+test('API host is one constant (config.js) mirrored in CSP; consent is a privacy note, not a checkbox', () => {
+  const cfg = read('assets/js/config.js');
+  const origin = cfg.match(/export const SERVICE_ORIGIN = '(https:\/\/[^']+)'/)[1];
+  assert.equal(origin, 'https://adminruusa.pplx.app');
   const lead = read('assets/js/lead.js');
-  const api = lead.match(/export const LEADS_API = '(https:\/\/[^']+\/port\/8000\/api\/app\/leads)'/)[1];
-  const origin = new URL(api).origin;
   assert.match(lead, /consent: true/);
   assert.ok(!lead.includes('err_consent') && !read('assets/js/i18n.js').includes('err_consent'));
-  for (const [f, txt] of [['index.html', 'Отправляя заявку, вы соглашаетесь с обработкой данных RUUSA для связи по заказу.'],
-    ['en/index.html', 'By sending a request, you agree to RUUSA processing your data to handle your order.']]) {
+  for (const [f, txt] of [['index.html', 'Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам.'],
+    ['en/index.html', 'We care about your privacy. Our company does not store your personal data or share it with third parties.']]) {
     const h = read(f);
-    assert.ok(h.includes(origin + "; font-src"), f);
-    assert.ok(!/type="checkbox"[^>]*name="consent"|name="consent"/.test(h), f);
-    assert.ok(h.includes(txt), f);
-    assert.match(h, /class="consent-note"><span aria-hidden="true">✅<\/span>[^<]*<a href="[^"]*legal\.html#pd">/, f);
+    assert.ok(h.includes("connect-src 'self' " + origin + '; font-src'), f);
+    assert.ok(!/name="consent"/.test(h), f);
+    assert.ok(h.includes('<p class="consent-note">' + txt + ' <span aria-hidden="true">✅</span></p>'), f);
   }
   assert.ok(read('legal.html').includes('Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. ✅'));
   assert.ok(read('en/legal.html').includes('Our company does not store your personal data or share it with third parties. ✅'));

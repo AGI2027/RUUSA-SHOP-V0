@@ -122,7 +122,7 @@ main:focus { outline: none; }
 /* формы */
 .f-field { display: flex; flex-direction: column; gap: .25rem; min-width: 0; }
 label, .label { font-weight: 600; font-size: .95rem; }
-input[type="text"], input[type="search"], input[type="number"], input[type="url"], input:not([type]), select {
+input[type="text"], input[type="search"], input[type="number"], input[type="url"], input:not([type]), input[type="tel"], input[type="email"], select {
   font: inherit; color: var(--ink); background: #fff; border: 2px solid #6B7280; border-radius: 8px; padding: .5rem .6rem; min-height: 44px; width: 100%; min-width: 0; }
 input:focus-visible, select:focus-visible { outline: 3px solid var(--focus); outline-offset: 1px; }
 input[aria-invalid="true"] { border-color: var(--cta); background: var(--warn-bg); }
@@ -359,3 +359,16 @@ thead th { background: var(--ink); color: var(--paper); }
 /* статическая карточка товара (до загрузки JS / без JS) */
 .product-static { max-width: 46rem; }
 .product-static .price-ref { font-size: 1.05rem; }
+
+/* Руслан — ИИ-менеджер: тема виджета (assets/css/chat.css) */
+:root { --rc-theme-accent: #C2401F; --rc-theme-head: #0E1B2C; --rc-theme-bg: #FFFDF8; --rc-theme-ink: #0E1B2C; --rc-theme-muted: #5B6472;
+  --rc-theme-line: #D9D3C4; --rc-theme-user: #F6E7DC; --rc-theme-radius: 12px; }
+/* Группа «Как с вами связаться»: хотя бы один из Telegram / WhatsApp / MAX / телефон */
+.contact-set .req, .lead-form .req { color: #C62828; font-weight: 700; }
+.contact-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem .9rem; margin-top: .4rem; }
+@media (max-width: 480px) { .contact-grid { grid-template-columns: 1fr; } }
+.contact-grid label { display: block; font-size: .9rem; margin-bottom: .15rem; }
+.contact-grid input { width: 100%; }
+.contact-set input[aria-invalid="true"], .lead-form input[aria-invalid="true"] { border-color: #C62828; }
+.footer-channels { margin: .4rem 0 0; }
+.lead-err [data-channels] { margin-top: .4rem; }

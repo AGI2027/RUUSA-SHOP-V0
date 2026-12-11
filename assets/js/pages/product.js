@@ -5,6 +5,7 @@ import {
 } from '../core.js';
 import { volumetricKg, chargeableKg, kToNumber } from '../money.js';
 import { prefillLead, tgStart } from '../lead.js';
+import { initShare } from '../extras.js';
 
 export const CUTOFF_DAYS = 3; // ADR-107: приём заказов закрывается за 3 дня до вылета
 
@@ -96,7 +97,10 @@ export default async function () {
     ctaSlot.replaceChildren();
     const order = el('a', { class: 'btn btn-primary', href: '#lead', 'data-order': '' }, t('cta_order'));
     order.addEventListener('click', (e) => { e.preventDefault(); prefill(true); });
-    ctaSlot.append(order, el('a', { class: 'btn btn-tg', href: tgStart('prod_' + it.slug), rel: 'noopener', 'data-tg': '' }, t('cta_tg')), favBtn);
+    const ask = el('button', { type: 'button', class: 'btn btn-ghost', 'data-chat-open': '', 'data-chat-text': t('chat_about', { title: it.brand + ' ' + field(it, 'title') }) }, t('cta_chat'));
+    const share = el('button', { type: 'button', class: 'btn btn-ghost', 'data-share': '', 'data-share-title': it.brand + ' ' + field(it, 'title') + ' — RUUSA' }, t('cta_share'));
+    ctaSlot.append(order, ask, el('a', { class: 'btn btn-tg', href: tgStart('prod_' + it.slug), rel: 'noopener', 'data-tg': '' }, t('cta_tg')), favBtn, share);
+    initShare(ctaSlot);
   }
   prefill(false);
   onFx(drawPrice); drawPrice();

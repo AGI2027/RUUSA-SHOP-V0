@@ -1,13 +1,22 @@
 # RUUSA-SHOP-V0 — демо-витрина RUUSA
 
-**ДЕМО.** Материалы демонстрационные и не являются публичной офертой (*1). Цены — ориентир (*2), оплата — без списания (*13).
+**Демо-версия.** Цены — ориентир, «цена по запросу»; все подробности уточняйте у менеджера.
 
 RUUSA — предзаказ товаров из США с доставкой по России: покупаем в магазине США, везём в чемодане курьера рейсом Нью-Йорк → Москва, дальше СДЭК.
 
 - Публикация: GitHub Pages из ветки `main` (корень) → https://agi2027.github.io/RUUSA-SHOP-V0/ (EN: `/en/`).
 - Сайт открыт для поисковых систем: `<meta name="robots" content="index, follow">` на каждой странице, `robots.txt` — `Allow: /` и ссылка на `sitemap.xml` (все страницы RU/EN с `<lastmod>`), на главной JSON-LD Organization/WebSite.
 - Public-репозиторий: без внутренних данных, секретов, закупочных цен и ссылок-источников.
-- Живое ядро (ДЕМО): `https://ruusashop.pplx.app/port/8000/api/public` — курс ЦБ, расчёт, предзаказ, демо-оплата, трекинг, рейсы, доставка. Если ядро недоступно, сайт работает в деградированном режиме по встроенному курсу.
+- Бэкенд (демо-версия): один сервис `https://adminruusa.pplx.app` — публичный API `/port/8000/api/public/...` (курс, товары, расчёт, предзаказ, трекинг, рейсы, доставка, `ruslan/*`), бот-хаб `/port/8000/hub/api/app/...` (заявки `L-…`, трекинг, расчёт). Адрес — одна константа `SERVICE_ORIGIN` в `assets/js/config.js`; там же `LINKS` (Telegram, VK, OK, MAX: пустое значение — кнопка скрыта, MAX — «скоро»).
+- Сайт самодостаточен: заявка, расчёт, трекинг, рейсы, избранное, сравнение и чат «Руслан — ИИ-менеджер» работают прямо на сайте. Telegram-бот, VK и OK — дополнительные каналы. Если бэкенд недоступен — таймаут 12 с, понятное сообщение, кнопки запасных каналов, расчёт по встроенному курсу.
+
+## Чат «Руслан — ИИ-менеджер»
+
+`assets/js/chat.js` (единственный исходник; в BEAUTY-VIBE-SHOP-V0 — копия без правок) + `assets/css/chat.css` (тема — переменные `--rc-theme-*` в `site.css`). Плавающая кнопка на всех страницах (`<div data-ruslan data-channel="site_ruusa">`), панель-диалог, история и `visitor_token` в localStorage (`ruslan:v1:site_ruusa`), опрос `history` раз в 4,5 с (ответы живого менеджера; свёрнутый чат в статусе handoff/human — значок нового сообщения), быстрые ответы, «Руслан печатает», статус «Подключаю менеджера», форма контактов в чате при `action=lead_form`, Esc/Enter/фокус, полноэкранный режим на телефоне. Контракт: `RUUSA-ADMIN-V0/docs/RUSLAN-CONTRACT.md`. Любой элемент с `data-chat-open` (и `data-chat-text`) открывает чат.
+
+## Заявка: каналы связи
+
+Группа «Как с вами связаться *» — Telegram, WhatsApp, MAX, телефон: нужен хотя бы один (проверка `assets/js/contacts.js`, номера России и США). Email — отдельное необязательное поле. Согласие — строка «Заботимся о вашей конфиденциальности…» без чекбокса. Тело: `telegram/whatsapp/max/phone/email` + совместимые `contact_method/contact`. После успеха — код `L-…`, «Отследить» (`track.html?code=`), «Продолжить в чате с Русланом».
 
 ## Страницы (RU в корне, EN в `/en/` с теми же именами)
 
@@ -36,6 +45,11 @@ RUUSA — предзаказ товаров из США с доставкой п
 
 ```
 assets/css/site.css        стили (системные шрифты, без CDN)
+assets/js/config.js        ЕДИНСТВЕННОЕ место с адресом бэкенда и ссылками каналов
+assets/js/chat.js          виджет «Руслан — ИИ-менеджер»
+assets/js/contacts.js      проверка каналов связи (без DOM)
+assets/js/extras.js        «Поделиться», блок запасных каналов
+assets/css/chat.css        стили виджета
 assets/js/app.js           точка входа: меню, переключатель языка, курс, модуль страницы
 assets/js/core.js          API (fetch credentials:'omit', таймаут 12 с, без автоповторов POST), курс, хранилище, безопасный DOM
 assets/js/money.js         расчёт цены (BigInt, half-up до копейки), объёмный вес, границы, ДЕМО-доставка
@@ -49,6 +63,7 @@ scripts/check.sh           проверки CI
 tests/pricing.test.mjs     node --test: эталонные векторы расчёта, allow/deny-лист данных, наполненность каталога
 tests/seo-consent.test.mjs индексация, robots/sitemap, согласие, хост API
 tests/product-pwa.test.mjs карточки товара + JSON-LD, deep links prod_<slug>, трекинг/расчёт через HUB_API, PWA
+tests/chat-contacts.test.mjs виджет на всех страницах, валидация каналов, API в одном месте, нет старых доменов
 ```
 
 ## Сборка и проверка
@@ -71,15 +86,15 @@ E2E по живому стенду и аудит (Lighthouse, axe-core, CLS) —
 
 - Все страницы: canonical, hreflang `ru` / `en-US` / `x-default`, Open Graph + Twitter (картинка `assets/img/og.png` 1200×630), `sitemap.xml` с `lastmod`.
 - JSON-LD: Organization + WebSite (главная), BreadcrumbList (каталог, категории, карточки), Product с Offer (`RUB`, ориентир `price`, `availability: PreOrder`) на карточках.
-- Хост API — одна константа `LEADS_API` в `assets/js/lead.js`; `HUB_API` (трекинг, расчёт) выводится из неё, CSP `connect-src` собирается из неё же.
+- Хост API — одна константа `SERVICE_ORIGIN` в `assets/js/config.js`; `PUBLIC_API`, `HUB_API`, `LEADS_API`, `RUSLAN_API` выводятся из неё, CSP `connect-src` собирается из неё же.
 - PWA: `manifest.webmanifest` и `sw.js` генерирует `scripts/build.mjs` (шаблон `scripts/sw.template.js`, версия кеша = хеш ассетов). HTML и JSON — network-first с офлайн-резервом из кеша, ассеты `?v=` — cache-first, запросы к API и другим доменам не перехватываются. Регистрация — только в `assets/js/app.js`.
 - Глубокие ссылки: `https://t.me/ruusa_bot?start=prod_<slug>` — бот (`client_bot.py`, `start()`) открывает карточку товара по `prod_`.
 
 ## Безопасность и доступность
 
-- CSP в мета-теге: `default-src 'self'`, `connect-src 'self' https://ruusashop.pplx.app https://ruusa-hub.pplx.app`, `worker-src 'self'`, `manifest-src 'self'`, `img-src 'self' data:`; без инлайн-скриптов и стилей.
+- CSP в мета-теге: `default-src 'self'`, `connect-src 'self' https://adminruusa.pplx.app`, `worker-src 'self'`, `manifest-src 'self'`, `img-src 'self' data:`; без инлайн-скриптов и стилей.
 - DOM — только `createElement`/`textContent`; `innerHTML` и `eval` запрещены проверкой CI.
-- Нет полей e-mail/телефона/имени/карты; псевдоним «Гость-XXXX» создаётся автоматически; скрытое поле-ловушка `website`.
+- Контактные поля — только в форме заявки и в чате (группа каналов + необязательный email); полей карты нет; скрытое поле-ловушка `website`.
 - WCAG 2.2 AA: skip-link, один `h1`, подписи полей, `:focus-visible`, контраст, индикаторы с текстом; ширина 375 px без горизонтальной прокрутки.
 
 ## CI

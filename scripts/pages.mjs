@@ -560,7 +560,7 @@ function itemPage(catalog, it) {
 <p class="brand">${esc(it.brand)}</p>
 <p>${esc(T(it.desc_ru, it.desc_en))}</p>
 ${p ? `<p class="price-ref"><strong>${T('Ориентир цены', 'Estimated price')}: ${p}</strong> · ${T('точную сумму назовёт менеджер', 'your manager confirms the exact total')}</p>` : ''}
-<p class="cta-row"><a class="btn btn-primary" href="#lead" data-lead-open>${T('Заказать', 'Order')}</a> ${L.tgBtn('prod_' + it.slug, T('Заказать в Telegram', 'Order on Telegram'))}</p>
+<p class="cta-row"><a class="btn btn-primary" href="#lead" data-lead-open>${T('Заказать', 'Order')}</a> <button class="btn btn-ghost" type="button" data-chat-open>${T('Спросить Руслана', 'Ask Ruslan')}</button> ${L.tgBtn('prod_' + it.slug, T('Заказать в Telegram', 'Order on Telegram'))} <button class="btn btn-ghost" type="button" data-share data-share-title="${esc(it.brand)} ${title} — RUUSA">${T('Поделиться', 'Share')}</button></p>
 </div>
 <p data-product-status role="status" class="small muted">${T('Загружаем расчёт по текущему курсу…', 'Loading the quote at the current rate…')}</p>
 </article>`;

@@ -29,11 +29,11 @@ const VERSION = h.digest('hex').slice(0, 10);
 export const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;');
 
-// Хост API заявок задаётся одной константой LEADS_API в assets/js/lead.js; CSP берёт origin оттуда.
-const LEADS_API = readFileSync(join(ROOT, 'assets/js/lead.js'), 'utf8').match(/export const LEADS_API = '([^']+)'/)[1];
-const API_ORIGIN = new URL(LEADS_API).origin;
+// Хост бэкенда задаётся одной константой SERVICE_ORIGIN в assets/js/config.js; CSP берёт origin оттуда.
+export const SERVICE_ORIGIN = readFileSync(join(ROOT, 'assets/js/config.js'), 'utf8').match(/export const SERVICE_ORIGIN = '([^']+)'/)[1];
+const API_ORIGIN = new URL(SERVICE_ORIGIN).origin;
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; " +
-  "connect-src 'self' https://ruusashop.pplx.app " + API_ORIGIN + "; font-src 'none'; object-src 'none'; frame-src 'none'; " +
+  "connect-src 'self' " + API_ORIGIN + "; font-src 'none'; object-src 'none'; frame-src 'none'; " +
   "worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'";
 
 export const TG = {
@@ -96,22 +96,23 @@ export function leadForm(L, opts = {}) {
 <textarea id="ld-what" name="what" rows="3" minlength="3" maxlength="1000" required aria-describedby="ld-what-e" placeholder="${esc(opts.whatPlaceholder || T('https://… или «кроссовки Nike, размер US 9»', 'https://… or “Nike sneakers, US size 9”'))}">${esc(opts.what || '')}</textarea>
 <p class="error" id="ld-what-e" data-err="what" hidden></p></div>
 ${opts.extra || ''}
-<fieldset class="f-field contact-set"><legend>${T('Как с вами связаться', 'How to reach you')}</legend>
-<div class="seg">
-<span class="check"><input type="radio" name="contact_method" id="ld-m-tg" value="telegram" checked><label for="ld-m-tg">Telegram</label></span>
-<span class="check"><input type="radio" name="contact_method" id="ld-m-ph" value="phone"><label for="ld-m-ph">${T('Телефон', 'Phone')}</label></span>
+<fieldset class="f-field contact-set" name="contacts" aria-describedby="ld-contacts-h ld-contacts-e"><legend>${T('Как с вами связаться', 'How to reach you')} <span class="req" aria-hidden="true">*</span><span class="visually-hidden"> ${T('(нужен хотя бы один способ)', '(at least one is needed)')}</span></legend>
+<p class="hint" id="ld-contacts-h">${T('Заполните хотя бы одно поле — менеджер ответит там, где вам удобно.', 'Fill in at least one field, and a manager will reply where it suits you.')}</p>
+<div class="contact-grid">
+<div><label for="ld-tg">Telegram</label><input id="ld-tg" name="telegram" maxlength="64" autocomplete="off" spellcheck="false" placeholder="@username"></div>
+<div><label for="ld-wa">WhatsApp</label><input id="ld-wa" name="whatsapp" maxlength="32" inputmode="tel" autocomplete="off" placeholder="+7 900 000-00-00"></div>
+<div><label for="ld-max">MAX</label><input id="ld-max" name="max" maxlength="64" autocomplete="off" spellcheck="false" placeholder="${T('телефон или ник', 'phone or username')}"></div>
+<div><label for="ld-phone">${T('Телефон', 'Phone')}</label><input id="ld-phone" name="phone" type="tel" maxlength="32" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00"></div>
 </div>
-<label class="label" for="ld-contact" data-contact-label>${T('Ваш @username в Telegram', 'Your Telegram @username')}</label>
-<input id="ld-contact" name="contact" required aria-required="true" autocomplete="off" maxlength="64" placeholder="@username" aria-describedby="ld-contact-h ld-contact-e">
-<p class="hint" id="ld-contact-h" data-contact-hint>${T('После отправки откройте заявку в Telegram — менеджер ответит там.', 'After sending, open the request in Telegram and the manager will reply there.')}</p>
-<p class="error" id="ld-contact-e" data-err="contact" hidden></p>
+<p class="error" id="ld-contacts-e" data-err="contacts" role="alert" hidden></p>
 </fieldset>
-<div class="f-field"><label for="ld-name">${T('Имя (по желанию)', 'Name (optional)')}</label><input id="ld-name" name="name" maxlength="80" autocomplete="given-name"></div>
+<div class="f-field"><label for="ld-email">${T('Email (по желанию)', 'Email (optional)')}</label><input id="ld-email" name="email" type="email" maxlength="120" inputmode="email" autocomplete="email" aria-describedby="ld-email-e"><p class="error" id="ld-email-e" data-err="email" hidden></p></div>
+<div class="f-field"><label for="ld-name">${T('Имя (по желанию)', 'Name (optional)')}</label><input id="ld-name" name="name" maxlength="60" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="ld-website">Website</label><input id="ld-website" name="website" tabindex="-1" autocomplete="off"></div>
 <input type="hidden" name="category" value="${esc(opts.category || '')}"><input type="hidden" name="product_slug" value="${esc(opts.slug || '')}"><input type="hidden" name="price_usd" value="">
 ${opts.note ? `<p class="small muted">${opts.note}</p>` : ''}
-<p class="cta-row"><button class="btn btn-primary" type="submit" data-lead-btn>${opts.cta || T('Отправить заявку', 'Send request')}</button> ${L.tgBtn(opts.tgStart || src)}</p>
-<p class="consent-note"><span aria-hidden="true">✅</span> ${T('Отправляя заявку, вы соглашаетесь с обработкой данных RUUSA для связи по заказу.', 'By sending a request, you agree to RUUSA processing your data to handle your order.')} <a href="${L.href('legal.html')}#pd">${T('Подробнее', 'Details')}</a></p>
+<p class="cta-row"><button class="btn btn-primary" type="submit" data-lead-btn>${opts.cta || T('Отправить заявку', 'Send request')}</button> <button class="btn btn-ghost" type="button" data-chat-open>${T('Спросить Руслана в чате', 'Ask Ruslan in chat')}</button></p>
+<p class="consent-note">${T('Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам.', 'We care about your privacy. Our company does not store your personal data or share it with third parties.')} <span aria-hidden="true">✅</span></p>
 </form>
 <div class="lead-out" data-lead-out role="status" aria-live="polite"></div>
 </section>`;
@@ -218,6 +219,7 @@ ${pg.path === '404.html' ? '' : `<link rel="alternate" hreflang="ru" href="${alt
 <link rel="alternate" hreflang="en-US" href="${alt('en')}">
 <link rel="alternate" hreflang="x-default" href="${alt('ru')}">
 `}<link rel="stylesheet" href="${L.asset('assets/css/site.css')}?v=${VERSION}">
+<link rel="stylesheet" href="${L.asset('assets/css/chat.css')}?v=${VERSION}">
 <link rel="icon" href="${L.asset('assets/img/favicon.svg')}" type="image/svg+xml">
 ${pg.path === 'index.html' ? SITE_VERIFY + jsonLd(L, canonical) : ''}${pageLd(L, pg, canonical)}<meta name="theme-color" content="#0E1B2C">
 <link rel="manifest" href="${L.asset('manifest.webmanifest')}">
@@ -249,12 +251,14 @@ ${lead}
 </main>
 <footer class="site-footer">
 <div class="wrap">
-<section class="footer-tg" aria-labelledby="ftg-h"><h2 id="ftg-h" class="h3">${T('RUUSA в Telegram', 'RUUSA on Telegram')}</h2>
+<section class="footer-tg" aria-labelledby="ftg-h"><h2 id="ftg-h" class="h3">${T('Связь с RUUSA', 'Contact RUUSA')}</h2>
 <ul class="tg-links">
 <li><a href="${TG.bot}">${T('Бот @ruusa_bot — заявки и расчёт', 'Bot @ruusa_bot — requests and quotes')}</a></li>
 <li><a href="${TG.channel}">${T('Канал @ruusashop — новинки и рейсы', 'Channel @ruusashop — new arrivals and flights')}</a></li>
 <li><a href="${TG.chat}">${T('Чат @ruusagroup — вопросы и общение', 'Chat @ruusagroup — questions and community')}</a></li>
-</ul></section>
+</ul>
+<p class="small">${T('Сайт работает сам по себе: заявка, расчёт, трекинг и чат с Русланом — прямо здесь. Telegram, VK и OK — дополнительные каналы.', 'The site has everything you need: requests, quotes, tracking and the chat with Ruslan, right here. Telegram, VK and OK are extra channels.')}</p>
+<div class="footer-channels" data-channels="${src}"></div></section>
 <nav class="footer-nav" aria-label="${T('Разделы сайта', 'Site sections')}">
 <ul>
 <li><a href="${L.href('catalog/index.html')}">${T('Каталог', 'Catalog')}</a></li>
@@ -270,6 +274,7 @@ ${lead}
 <p class="small footer-meta">RUUSA · 2026 · <span class="demo-tag" data-demo-label>${T('Демо-версия', 'Demo version')}</span> · <a href="https://github.com/AGI2027/RUUSA-SHOP-V0">${T('исходный код', 'source code')}</a></p>
 </div>
 </footer>
+<div class="rc-root" data-ruslan data-channel="site_ruusa" data-track-href="${L.href('track.html')}" data-lead-href="${L.href('request.html')}#lead"></div>
 <div class="sticky-cta" data-sticky-cta>
 <a class="btn btn-primary" href="#lead" data-lead-open>${T('Оставить заявку', 'Send a request')}</a>
 ${L.tgBtn(src, 'Telegram')}
