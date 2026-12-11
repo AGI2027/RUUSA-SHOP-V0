@@ -56,9 +56,9 @@ function h(tag, attrs, ...kids) {
   for (const c of kids.flat()) if (c != null && c !== false) n.append(c instanceof Node ? c : document.createTextNode(String(c)));
   return n;
 }
-const KEY = 'ruslan:v1:' + CHAT_CHANNEL;
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
-const save = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* приватный режим */ } };
+const KEY = 'ruslan:v1:'; // + канал: ruslan:v1:site_ruusa / ruslan:v1:site_beauty
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY + CHAT_CHANNEL) || 'null'); } catch { return null; } };
+const save = (s) => { try { localStorage.setItem(KEY + CHAT_CHANNEL, JSON.stringify(s)); } catch { /* приватный режим */ } };
 const fill = (s, o) => s.replace(/\{(\w+)\}/g, (_, k) => (k in o ? o[k] : ''));
 
 class ChatError extends Error { constructor(kind, status) { super(kind); this.kind = kind; this.status = status; } }
