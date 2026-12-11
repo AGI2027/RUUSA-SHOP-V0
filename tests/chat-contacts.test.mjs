@@ -89,3 +89,9 @@ test('backup channels: VK/OK hidden when empty, MAX marked «скоро», Teleg
   for (const f of ['index.html', 'en/index.html']) assert.ok(read(f).includes('data-channels="site_home"'), f);
   assert.ok(read('assets/js/extras.js').includes('navigator.share'));
 });
+
+test('calculator: blur/change does not re-render unchanged input (button click is not lost)', () => {
+  const s = readFileSync(new URL('../assets/js/pages/calculator.js', import.meta.url), 'utf8');
+  assert.match(s, /if \(!force && key === lastKey\) return;/);
+  assert.match(s, /form\.addEventListener\('change', \(\) => \{ compute\(\); \}\);/);
+});

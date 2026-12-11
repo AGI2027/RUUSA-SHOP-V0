@@ -71,7 +71,13 @@ export default async function () {
     if (inp) inp.setAttribute('aria-invalid', msg ? 'true' : 'false');
   }
 
-  function compute() {
+  // Ключ входных данных: та же сумма/категория/ссылка/вес/курс → без перерисовки.
+  // Иначе change по blur пересобирает блок расчёта, кнопка «Оставить заявку» сдвигается и клик теряется.
+  let lastKey = '';
+  function compute(force = false) {
+    const key = [f.usd.value, f.cat.value, f.url.value, f.kg.value, f.l.value, f.w.value, f.h.value, fxState.usd_rub, fxState.date].join('|');
+    if (!force && key === lastKey) return;
+    lastKey = key;
     const cat = c.categories.find((x) => x.slug === f.cat.value);
     const m = cat.markup_default;
     hint.textContent = t('markup_hint', { m, range: cat.markup_min === cat.markup_max ? cat.markup_min + '%' : `${cat.markup_min}–${cat.markup_max}%` });
@@ -80,6 +86,7 @@ export default async function () {
     mode.textContent = t('preliminary');
     if (!usdS || boundsErrors({ priceUsd: usdS }).length) {
       setErr('usd', t('err_usd_bounds'));
+      lastKey = ''; // при ошибке повторный клик/blur снова покажет подсказку
       return;
     }
     setErr('usd', '');
@@ -142,12 +149,12 @@ export default async function () {
   form.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(compute, 300); });
   form.addEventListener('change', () => { compute(); });
   form.addEventListener('submit', (e) => e.preventDefault());
-  onFx(compute);
-  compute();
+  onFx(() => compute());
+  compute(true);
 
   leadBtn.addEventListener('click', (e) => {
     e.preventDefault();
-    compute();
+    clearTimeout(timer); compute();
     if (!current) { f.usd.focus(); return; }
     const cat = c.categories.find((x) => x.slug === current.cat);
     const r = current.q ? t('price_from', { r: rub0(Math.round(kToNumber(current.q.goodsK))) })
