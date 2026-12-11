@@ -1,7 +1,8 @@
 // RUUSA · каналы связи клиента (общий модуль сайтов RUUSA и Beauty Vibe; без DOM — тестируется в node).
-// Правило: нужен хотя бы один из Telegram, WhatsApp, MAX, телефон. Email — необязательный.
+// Правило: нужен хотя бы один из Telegram, WhatsApp, MAX, телефон. Email и ВКонтакте — необязательные.
 export const REQUIRED_CHANNELS = ['telegram', 'whatsapp', 'max', 'phone'];
-export const CONTACT_FIELDS = [...REQUIRED_CHANNELS, 'email'];
+export const OPTIONAL_CHANNELS = ['email', 'vk'];
+export const CONTACT_FIELDS = [...REQUIRED_CHANNELS, ...OPTIONAL_CHANNELS];
 
 /** Телефон России (+7) или США (+1) → «+7XXXXXXXXXX» / «+1XXXXXXXXXX», иначе null. */
 export function normPhone(s) {
@@ -45,12 +46,20 @@ export function normEmail(s) {
   return x.length <= 120 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(x) ? x.toLowerCase() : null;
 }
 
-const NORM = { telegram: normTelegram, whatsapp: normWhatsapp, max: normMax, phone: normPhone, email: normEmail };
+/** ВКонтакте (необязательно): ссылка vk.com/…, @ник или id123 → «vk.com/<ник>», иначе null. */
+export function normVk(s) {
+  const raw = String(s ?? '').trim();
+  if (!raw) return null;
+  const x = raw.replace(/^(https?:\/\/)?(m\.)?(vk\.com|vk\.ru)\//i, '').replace(/^@/, '').replace(/\/$/, '');
+  return /^[A-Za-z0-9_.]{2,32}$/.test(x) ? 'vk.com/' + x.toLowerCase() : null;
+}
+
+const NORM = { telegram: normTelegram, whatsapp: normWhatsapp, max: normMax, phone: normPhone, email: normEmail, vk: normVk };
 
 /**
  * Проверка группы «Как с вами связаться».
  * Возвращает { ok, contacts, errors } — errors: { field: 'format' } и errors.group = 'required', если не заполнен ни один
- * из Telegram / WhatsApp / MAX / телефон. Email проверяется только по формату (необязательный).
+ * из Telegram / WhatsApp / MAX / телефон. Email и ВКонтакте проверяются только по формату (необязательные).
  */
 export function validateContacts(v = {}) {
   const contacts = {}; const errors = {};
@@ -83,6 +92,7 @@ export const CONTACT_ERR = {
     max: 'MAX: номер телефона или ник.',
     phone: 'Телефон в формате +7 900 000-00-00 или +1 212 000-0000.',
     email: 'Проверьте email — или оставьте поле пустым, оно необязательное.',
+    vk: 'ВКонтакте: ссылка vk.com/… или ник — или оставьте поле пустым.',
   },
   en: {
     group: 'Add at least one way to reach you: Telegram, WhatsApp, MAX or phone.',
@@ -91,5 +101,6 @@ export const CONTACT_ERR = {
     max: 'MAX: a phone number or a username.',
     phone: 'Phone like +7 900 000-00-00 or +1 212 000-0000.',
     email: 'Check the email, or leave it blank — it’s optional.',
+    vk: 'VK: a vk.com/… link or a username, or leave it blank.',
   },
 };

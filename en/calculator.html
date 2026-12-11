@@ -2,11 +2,11 @@
 <html lang="en-US">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://adminruusa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ru-usa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="build" content="836ce7a3e1">
+<meta name="build" content="5b777f20ba">
 <meta name="description" content="Estimate the ruble price of a US item and send a request; a manager gives the exact figure.">
 <title>Price calculator — RUUSA</title>
 <link rel="canonical" href="https://agi2027.github.io/RUUSA-SHOP-V0/en/calculator.html">
@@ -27,14 +27,14 @@
 <link rel="alternate" hreflang="ru" href="https://agi2027.github.io/RUUSA-SHOP-V0/calculator.html">
 <link rel="alternate" hreflang="en-US" href="https://agi2027.github.io/RUUSA-SHOP-V0/en/calculator.html">
 <link rel="alternate" hreflang="x-default" href="https://agi2027.github.io/RUUSA-SHOP-V0/calculator.html">
-<link rel="stylesheet" href="../assets/css/site.css?v=836ce7a3e1">
-<link rel="stylesheet" href="../assets/css/chat.css?v=836ce7a3e1">
+<link rel="stylesheet" href="../assets/css/site.css?v=5b777f20ba">
+<link rel="stylesheet" href="../assets/css/chat.css?v=5b777f20ba">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0E1B2C">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="apple-touch-icon" href="../assets/img/icon-180.png">
-<script src="../assets/js/early.js?v=836ce7a3e1"></script>
-<script type="module" src="../assets/js/app.js?v=836ce7a3e1"></script>
+<script src="../assets/js/early.js?v=5b777f20ba"></script>
+<script type="module" src="../assets/js/app.js?v=5b777f20ba"></script>
 </head>
 <body data-page="calculator" data-key="calculator">
 <a class="skip" href="#main">Skip to content</a>
@@ -60,7 +60,8 @@
 <form class="calc-form" data-calc novalidate>
 <div class="f-field"><label for="c-url">Link to the item in a US store (optional)</label>
 <input id="c-url" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.example.com/item" aria-describedby="c-url-h">
-<p class="hint" id="c-url-h">Your manager reviews the link in person. We strip tags after “?” for your privacy.</p></div>
+<p class="hint" id="c-url-h">Paste a link and we will recognise the store and fill in the category and a typical weight. We strip tags after “?” for your privacy.</p>
+<p class="small" data-store-hint role="status" aria-live="polite"></p></div>
 <div class="f-field"><label for="c-usd">US store price, $</label>
 <input id="c-usd" name="usd" inputmode="decimal" autocomplete="off" value="200" required aria-describedby="c-usd-h c-usd-e">
 <p class="hint" id="c-usd-h">From $90 to $10,000, e.g. 199.99.</p>
@@ -68,9 +69,15 @@
 <div class="f-field"><label for="c-cat">Category</label>
 <select id="c-cat" name="cat" aria-describedby="c-cat-h"><option value="cosmetics">Cosmetics</option><option value="perfume">Fragrance</option><option value="vitamins">Vitamins &amp; Supplements</option><option value="apparel">Apparel &amp; Footwear</option><option value="watches">Watches &amp; Accessories</option><option value="jewelry">Jewelry</option><option value="gadgets">Phones &amp; Gadgets</option><option value="other" selected>Other (custom request)</option><option value="parcel">Parcel service</option></select>
 <p class="hint" id="c-cat-h" data-markup-hint></p></div>
+<div class="dims-row">
+<div class="f-field"><label for="c-rcat">Item type for shipping</label>
+<select id="c-rcat" name="rcat"><option value="general">Regular item</option><option value="electronics_li">Device with a battery</option><option value="power_bank">Power bank</option><option value="perfume">Fragrance</option><option value="aerosol">Aerosol, spray</option><option value="oversize">Large item</option><option value="alcohol">Alcohol</option></select></div>
+<div class="f-field"><label for="c-qty">Quantity</label><input id="c-qty" name="qty" inputmode="numeric" autocomplete="off" value="1"></div>
+</div>
 <fieldset class="f-dims"><legend>Packed weight and size (optional)</legend>
 <div class="dims-row">
-<div class="f-field"><label for="c-kg">Weight, kg</label><input id="c-kg" name="kg" inputmode="decimal" autocomplete="off" value="0.5"></div>
+<div class="f-field"><label for="c-kg">Weight</label><input id="c-kg" name="kg" inputmode="decimal" autocomplete="off" value="0.5"></div>
+<div class="f-field"><label for="c-unit">Unit</label><select id="c-unit" name="unit"><option value="kg">kg</option><option value="lb">lb</option></select></div>
 <div class="f-field"><label for="c-l">Length, cm</label><input id="c-l" name="l" inputmode="decimal" autocomplete="off" value="20"></div>
 <div class="f-field"><label for="c-w">Width, cm</label><input id="c-w" name="w" inputmode="decimal" autocomplete="off" value="15"></div>
 <div class="f-field"><label for="c-h">Height, cm</label><input id="c-h" name="h" inputmode="decimal" autocomplete="off" value="10"></div>
@@ -81,8 +88,10 @@
 <section class="calc-out" aria-labelledby="co-h">
 <h2 id="co-h">Estimate <span class="tag" data-calc-mode>estimate</span></h2>
 <div data-calc-out role="status" aria-live="polite"></div>
+<section class="route-out" aria-labelledby="ro-h"><h3 id="ro-h">Shipping route from the US</h3>
+<div data-route-out role="status" aria-live="polite"></div></section>
 <div class="cta-col">
-<a class="btn btn-primary" href="#lead" data-calc-lead>Send a request</a>
+<a class="btn btn-primary" href="#lead" data-calc-lead>Place a request</a>
 <a class="btn btn-tg" href="https://t.me/ruusa_bot?start=site_calculator" rel="noopener" data-tg>Message us on Telegram</a>
 </div>
 </section>
@@ -107,6 +116,7 @@
 <p class="error" id="ld-contacts-e" data-err="contacts" role="alert" hidden></p>
 </fieldset>
 <div class="f-field"><label for="ld-email">Email (optional)</label><input id="ld-email" name="email" type="email" maxlength="120" inputmode="email" autocomplete="email" aria-describedby="ld-email-e"><p class="error" id="ld-email-e" data-err="email" hidden></p></div>
+<div class="f-field"><label for="ld-vk">VK (optional)</label><input id="ld-vk" name="vk" maxlength="64" autocomplete="off" spellcheck="false" placeholder="vk.com/…" aria-describedby="ld-vk-e"><p class="error" id="ld-vk-e" data-err="vk" hidden></p></div>
 <div class="f-field"><label for="ld-name">Name (optional)</label><input id="ld-name" name="name" maxlength="60" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="ld-website">Website</label><input id="ld-website" name="website" tabindex="-1" autocomplete="off"></div>
 <input type="hidden" name="category" value=""><input type="hidden" name="product_slug" value=""><input type="hidden" name="price_usd" value="">

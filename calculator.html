@@ -2,11 +2,11 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://adminruusa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' https://ru-usa.pplx.app; font-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="index, follow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="build" content="836ce7a3e1">
+<meta name="build" content="5b777f20ba">
 <meta name="description" content="Рассчитайте ориентир цены товара из США в рублях и оставьте заявку — менеджер рассчитает точно.">
 <title>Калькулятор стоимости — RUUSA</title>
 <link rel="canonical" href="https://agi2027.github.io/RUUSA-SHOP-V0/calculator.html">
@@ -27,14 +27,14 @@
 <link rel="alternate" hreflang="ru" href="https://agi2027.github.io/RUUSA-SHOP-V0/calculator.html">
 <link rel="alternate" hreflang="en-US" href="https://agi2027.github.io/RUUSA-SHOP-V0/en/calculator.html">
 <link rel="alternate" hreflang="x-default" href="https://agi2027.github.io/RUUSA-SHOP-V0/calculator.html">
-<link rel="stylesheet" href="assets/css/site.css?v=836ce7a3e1">
-<link rel="stylesheet" href="assets/css/chat.css?v=836ce7a3e1">
+<link rel="stylesheet" href="assets/css/site.css?v=5b777f20ba">
+<link rel="stylesheet" href="assets/css/chat.css?v=5b777f20ba">
 <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0E1B2C">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/img/icon-180.png">
-<script src="assets/js/early.js?v=836ce7a3e1"></script>
-<script type="module" src="assets/js/app.js?v=836ce7a3e1"></script>
+<script src="assets/js/early.js?v=5b777f20ba"></script>
+<script type="module" src="assets/js/app.js?v=5b777f20ba"></script>
 </head>
 <body data-page="calculator" data-key="calculator">
 <a class="skip" href="#main">Перейти к содержанию</a>
@@ -60,7 +60,8 @@
 <form class="calc-form" data-calc novalidate>
 <div class="f-field"><label for="c-url">Ссылка на товар в магазине США (по желанию)</label>
 <input id="c-url" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.example.com/item" aria-describedby="c-url-h">
-<p class="hint" id="c-url-h">Менеджер посмотрит ссылку лично. Метки после «?» убираем для вашей приватности.</p></div>
+<p class="hint" id="c-url-h">Вставьте ссылку — мы узнаем магазин и подставим категорию и типичный вес. Метки после «?» убираем для вашей приватности.</p>
+<p class="small" data-store-hint role="status" aria-live="polite"></p></div>
 <div class="f-field"><label for="c-usd">Цена в магазине США, $</label>
 <input id="c-usd" name="usd" inputmode="decimal" autocomplete="off" value="200" required aria-describedby="c-usd-h c-usd-e">
 <p class="hint" id="c-usd-h">От 90 до 10 000 $. Можно с запятой: 199,99.</p>
@@ -68,9 +69,15 @@
 <div class="f-field"><label for="c-cat">Категория</label>
 <select id="c-cat" name="cat" aria-describedby="c-cat-h"><option value="cosmetics">Косметика</option><option value="perfume">Парфюмерия</option><option value="vitamins">Витамины и БАДы</option><option value="apparel">Одежда и обувь</option><option value="watches">Часы и аксессуары</option><option value="jewelry">Ювелирные изделия</option><option value="gadgets">Смартфоны и гаджеты</option><option value="other" selected>Другое</option><option value="parcel">Посылка</option></select>
 <p class="hint" id="c-cat-h" data-markup-hint></p></div>
+<div class="dims-row">
+<div class="f-field"><label for="c-rcat">Тип товара для доставки</label>
+<select id="c-rcat" name="rcat"><option value="general">Обычный товар</option><option value="electronics_li">Техника с аккумулятором</option><option value="power_bank">Пауэрбанк</option><option value="perfume">Парфюм</option><option value="aerosol">Аэрозоль, спрей</option><option value="oversize">Крупный предмет</option><option value="alcohol">Алкоголь</option></select></div>
+<div class="f-field"><label for="c-qty">Количество, шт.</label><input id="c-qty" name="qty" inputmode="numeric" autocomplete="off" value="1"></div>
+</div>
 <fieldset class="f-dims"><legend>Вес и размеры в упаковке (по желанию)</legend>
 <div class="dims-row">
-<div class="f-field"><label for="c-kg">Вес, кг</label><input id="c-kg" name="kg" inputmode="decimal" autocomplete="off" value="0.5"></div>
+<div class="f-field"><label for="c-kg">Вес</label><input id="c-kg" name="kg" inputmode="decimal" autocomplete="off" value="0.5"></div>
+<div class="f-field"><label for="c-unit">Единица</label><select id="c-unit" name="unit"><option value="kg">кг</option><option value="lb">фунты</option></select></div>
 <div class="f-field"><label for="c-l">Длина, см</label><input id="c-l" name="l" inputmode="decimal" autocomplete="off" value="20"></div>
 <div class="f-field"><label for="c-w">Ширина, см</label><input id="c-w" name="w" inputmode="decimal" autocomplete="off" value="15"></div>
 <div class="f-field"><label for="c-h">Высота, см</label><input id="c-h" name="h" inputmode="decimal" autocomplete="off" value="10"></div>
@@ -81,8 +88,10 @@
 <section class="calc-out" aria-labelledby="co-h">
 <h2 id="co-h">Расчёт <span class="tag" data-calc-mode>ориентир</span></h2>
 <div data-calc-out role="status" aria-live="polite"></div>
+<section class="route-out" aria-labelledby="ro-h"><h3 id="ro-h">Маршрут доставки из США</h3>
+<div data-route-out role="status" aria-live="polite"></div></section>
 <div class="cta-col">
-<a class="btn btn-primary" href="#lead" data-calc-lead>Оставить заявку</a>
+<a class="btn btn-primary" href="#lead" data-calc-lead>Оформить заявку</a>
 <a class="btn btn-tg" href="https://t.me/ruusa_bot?start=site_calculator" rel="noopener" data-tg>Написать в Telegram</a>
 </div>
 </section>
@@ -107,6 +116,7 @@
 <p class="error" id="ld-contacts-e" data-err="contacts" role="alert" hidden></p>
 </fieldset>
 <div class="f-field"><label for="ld-email">Email (по желанию)</label><input id="ld-email" name="email" type="email" maxlength="120" inputmode="email" autocomplete="email" aria-describedby="ld-email-e"><p class="error" id="ld-email-e" data-err="email" hidden></p></div>
+<div class="f-field"><label for="ld-vk">ВКонтакте (по желанию)</label><input id="ld-vk" name="vk" maxlength="64" autocomplete="off" spellcheck="false" placeholder="vk.com/…" aria-describedby="ld-vk-e"><p class="error" id="ld-vk-e" data-err="vk" hidden></p></div>
 <div class="f-field"><label for="ld-name">Имя (по желанию)</label><input id="ld-name" name="name" maxlength="60" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="ld-website">Website</label><input id="ld-website" name="website" tabindex="-1" autocomplete="off"></div>
 <input type="hidden" name="category" value=""><input type="hidden" name="product_slug" value=""><input type="hidden" name="price_usd" value="">

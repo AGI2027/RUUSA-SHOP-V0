@@ -372,3 +372,9 @@ thead th { background: var(--ink); color: var(--paper); }
 .contact-set input[aria-invalid="true"], .lead-form input[aria-invalid="true"] { border-color: #C62828; }
 .footer-channels { margin: .4rem 0 0; }
 .lead-err [data-channels] { margin-top: .4rem; }
+
+/* S4: маршрут доставки и «ссылка → расчёт» */
+.route-out { margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid currentColor; border-top-color: rgba(127, 127, 127, .3); }
+.route-out .route-pick { font-size: 1.1em; margin-bottom: .25rem; }
+.link-calc { margin-block: 1rem; }
+[data-store-hint]:empty, [data-link-hint]:empty { display: none; }

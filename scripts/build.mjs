@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, existsSy
 import { createHash } from 'node:crypto';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { PAGES } from './pages.mjs';
+import { PAGES, faqPlain } from './pages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
@@ -107,6 +107,7 @@ ${opts.extra || ''}
 <p class="error" id="ld-contacts-e" data-err="contacts" role="alert" hidden></p>
 </fieldset>
 <div class="f-field"><label for="ld-email">${T('Email (по желанию)', 'Email (optional)')}</label><input id="ld-email" name="email" type="email" maxlength="120" inputmode="email" autocomplete="email" aria-describedby="ld-email-e"><p class="error" id="ld-email-e" data-err="email" hidden></p></div>
+<div class="f-field"><label for="ld-vk">${T('ВКонтакте (по желанию)', 'VK (optional)')}</label><input id="ld-vk" name="vk" maxlength="64" autocomplete="off" spellcheck="false" placeholder="vk.com/…" aria-describedby="ld-vk-e"><p class="error" id="ld-vk-e" data-err="vk" hidden></p></div>
 <div class="f-field"><label for="ld-name">${T('Имя (по желанию)', 'Name (optional)')}</label><input id="ld-name" name="name" maxlength="60" autocomplete="given-name"></div>
 <div class="hp" aria-hidden="true"><label for="ld-website">Website</label><input id="ld-website" name="website" tabindex="-1" autocomplete="off"></div>
 <input type="hidden" name="category" value="${esc(opts.category || '')}"><input type="hidden" name="product_slug" value="${esc(opts.slug || '')}"><input type="hidden" name="price_usd" value="">
@@ -163,6 +164,10 @@ function pageLd(L, pg, canonical) {
     out.push({ '@context': 'https://schema.org', '@type': 'Product', name: L.T(it.title_ru, it.title_en), sku: it.slug,
       description: L.T(it.desc_ru, it.desc_en), image: [SITE + 'assets/img/og.png'], brand: { '@type': 'Brand', name: it.brand },
       category: L.T(L.cat(it.cat).title_ru, L.cat(it.cat).title_en), url: canonical, offers: offer });
+  }
+  if (pg.faq) {
+    out.push({ '@context': 'https://schema.org', '@type': 'FAQPage', inLanguage: L.lang === 'en' ? 'en-US' : 'ru', url: canonical,
+      mainEntity: faqPlain(L.lang).map((x) => ({ '@type': 'Question', name: x.q, acceptedAnswer: { '@type': 'Answer', text: x.a } })) });
   }
   return out.map(ldScript).join('');
 }

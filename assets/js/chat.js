@@ -22,10 +22,10 @@ const S = {
     hello_local: 'Здравствуйте! Я Руслан, ИИ-менеджер RUUSA. Помогу подобрать товар из США, рассчитать стоимость и оформить заявку. Все подробности уточняйте у менеджера.',
     qr: ['Рассчитать стоимость', 'Ближайший рейс', 'Статус заказа', 'Позвать менеджера'],
     form_title: 'Как с вами связаться', form_req: 'нужен хотя бы один способ', name: 'Имя (по желанию)', what: 'Что нужно (по желанию)',
-    tg: 'Telegram', wa: 'WhatsApp', max: 'MAX', phone: 'Телефон', email: 'Email (по желанию)',
+    tg: 'Telegram', wa: 'WhatsApp', max: 'MAX', phone: 'Телефон', email: 'Email (по желанию)', vk: 'ВКонтакте (по желанию)',
     form_send: 'Отправить контакты', form_sending: 'Отправляем…', privacy: 'Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. ✅',
     lead_ok: 'Заявка {code} принята — менеджер свяжется с вами.', track: 'Отследить', err_send: 'Не удалось отправить. Проверьте связь и попробуйте ещё раз.',
-    channels: 'Другие каналы', soon: 'скоро',
+    channels: 'Другие каналы', soon: 'скоро', channel: 'Канал RUUSA',
   },
   en: {
     launcher: 'Chat with Ruslan', launcherSub: 'AI manager', title: 'Ruslan, RUUSA’s AI manager',
@@ -39,10 +39,10 @@ const S = {
     hello_local: 'Hello! I’m Ruslan, RUUSA’s AI manager. I can help you pick a US item, estimate the cost and place a request. Your manager will share all the details.',
     qr: ['Estimate the cost', 'Next flight', 'Order status', 'Talk to a manager'],
     form_title: 'How to reach you', form_req: 'at least one is needed', name: 'Name (optional)', what: 'What you need (optional)',
-    tg: 'Telegram', wa: 'WhatsApp', max: 'MAX', phone: 'Phone', email: 'Email (optional)',
+    tg: 'Telegram', wa: 'WhatsApp', max: 'MAX', phone: 'Phone', email: 'Email (optional)', vk: 'VK (optional)',
     form_send: 'Send contacts', form_sending: 'Sending…', privacy: 'We care about your privacy. Our company does not store your personal data or share it with third parties. ✅',
     lead_ok: 'Request {code} received — a manager will get in touch.', track: 'Track', err_send: 'Couldn’t send. Check your connection and try again.',
-    channels: 'Other channels', soon: 'soon',
+    channels: 'Other channels', soon: 'soon', channel: 'RUUSA channel',
   },
 }[LANG];
 
@@ -96,6 +96,7 @@ function richText(text, trackUrl) {
 export function channelButtons(start = '') {
   const box = h('p', { class: 'rc-channels' });
   if (LINKS.telegram) box.append(h('a', { class: 'rc-ch rc-ch-tg', href: LINKS.telegram + (start ? '?start=' + encodeURIComponent(start) : ''), rel: 'noopener' }, 'Telegram'));
+  if (LINKS.channel) box.append(h('a', { class: 'rc-ch rc-ch-tg', href: LINKS.channel, rel: 'noopener' }, S.channel));
   if (LINKS.vk) box.append(h('a', { class: 'rc-ch rc-ch-vk', href: LINKS.vk, rel: 'noopener' }, 'VK'));
   if (LINKS.ok) box.append(h('a', { class: 'rc-ch rc-ch-ok', href: LINKS.ok, rel: 'noopener' }, 'OK'));
   if (LINKS.max) box.append(h('a', { class: 'rc-ch rc-ch-max', href: LINKS.max, rel: 'noopener' }, 'MAX'));
@@ -288,13 +289,14 @@ export function initChat(opts = {}) {
         field('max', S.max, { placeholder: LANG === 'en' ? 'phone or username' : 'телефон или ник' }),
         field('phone', S.phone, { type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: '+7 900 000-00-00' })),
       field('email', S.email, { type: 'email', inputmode: 'email', autocomplete: 'email' }),
+      field('vk', S.vk, { spellcheck: 'false', placeholder: 'vk.com/…', maxlength: '64' }),
       field('what', S.what, { maxlength: '1000', value: prefill.what || '' }),
       err, h('p', { class: 'rc-row' }, btn), h('p', { class: 'rc-privacy' }, S.privacy));
     f.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const v = Object.fromEntries(['name', 'telegram', 'whatsapp', 'max', 'phone', 'email', 'what'].map((k) => [k, f.elements[k].value]));
+      const v = Object.fromEntries(['name', 'telegram', 'whatsapp', 'max', 'phone', 'email', 'vk', 'what'].map((k) => [k, f.elements[k].value]));
       const r = validateContacts(v);
-      for (const k of [...REQUIRED_CHANNELS, 'email']) f.elements[k].setAttribute('aria-invalid', r.errors[k] ? 'true' : 'false');
+      for (const k of [...REQUIRED_CHANNELS, 'email', 'vk']) f.elements[k].setAttribute('aria-invalid', r.errors[k] ? 'true' : 'false');
       if (!r.ok) {
         const k = r.errors.group ? 'group' : Object.keys(r.errors)[0];
         err.textContent = CONTACT_ERR[LANG][k]; err.hidden = false;

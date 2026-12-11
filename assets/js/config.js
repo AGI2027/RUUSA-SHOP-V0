@@ -1,6 +1,6 @@
 // RUUSA · единственное место с адресами бэкенда и внешних каналов (демо-версия).
 // Хост сервиса меняется только здесь: SERVICE_ORIGIN. Сборка (scripts/build.mjs) берёт его же для CSP connect-src.
-export const SERVICE_ORIGIN = 'https://adminruusa.pplx.app';
+export const SERVICE_ORIGIN = 'https://ru-usa.pplx.app';
 export const SERVICE = SERVICE_ORIGIN + '/port/8000';
 /** Публичный API: fx, products, quote, preorders, track, flights/next, delivery/estimate, ruslan/*. */
 export const PUBLIC_API = SERVICE + '/api/public';
@@ -19,6 +19,7 @@ export const POLL_MS = 4500;
 // Дополнительные каналы связи. Пустое значение — кнопка скрыта (адреса сообществ VK/OK задаёт владелец).
 export const LINKS = {
   telegram: 'https://t.me/ruusa_bot',
+  channel: 'https://t.me/ruusashop', // канал RUUSA в Telegram
   vk: '',
   ok: '',
   max: '', // MAX — «скоро»: пока пусто, показывается пометка без ссылки

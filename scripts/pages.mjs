@@ -198,6 +198,10 @@ export function PAGES(catalog) {
 <div class="f-field"><label for="mc-cat">${T('Категория', 'Category')}</label><select id="mc-cat" name="cat">${L.catalog.categories.filter((c) => c.slug !== 'gift-cards').map((c) => `<option value="${c.slug}"${c.slug === 'perfume' ? ' selected' : ''}>${esc(L.lang === 'en' ? c.title_en : c.title_ru)}</option>`).join('')}</select></div>
 </form>
 <div data-mini-out role="status" aria-live="polite" class="mini-out"></div>
+<form class="row-form link-calc" data-link-calc novalidate><div class="f-field"><label for="lc-url">${T('Вставьте ссылку — получите расчёт', 'Paste a link, get an estimate')}</label>
+<input id="lc-url" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.amazon.com/…" aria-describedby="lc-h"></div>
+<p class="cta-row"><button class="btn btn-primary" type="submit">${T('Рассчитать', 'Estimate')}</button></p>
+<p class="hint" id="lc-h" data-link-hint role="status" aria-live="polite">${T('Amazon, Sephora, Nike, Apple и другие магазины США — подставим категорию и вес.', 'Amazon, Sephora, Nike, Apple and other US stores: we fill in the category and weight.')}</p></form>
 <p><a href="${L.href('calculator.html')}">${T('Полный калькулятор с весом и размерами', 'Full calculator with weight and size')}</a></p></section>
 <section class="bv-band" aria-labelledby="bv-h"><h2 id="bv-h">Beauty Vibe</h2>
 <p>${T('Косметика и ароматы — в нашем партнёрском бьюти-магазине Beauty Vibe. Заказы из него оформляются здесь, в RUUSA.', 'Cosmetics and fragrance live in our partner beauty store, Beauty Vibe. Its orders are placed here, at RUUSA.')}</p>
@@ -299,7 +303,8 @@ ${noscriptList(L, catalog.items)}`;
 <form class="calc-form" data-calc novalidate>
 <div class="f-field"><label for="c-url">${T('Ссылка на товар в магазине США (по желанию)', 'Link to the item in a US store (optional)')}</label>
 <input id="c-url" name="url" type="url" inputmode="url" autocomplete="off" placeholder="https://www.example.com/item" aria-describedby="c-url-h">
-<p class="hint" id="c-url-h">${T('Менеджер посмотрит ссылку лично. Метки после «?» убираем для вашей приватности.', 'Your manager reviews the link in person. We strip tags after “?” for your privacy.')}</p></div>
+<p class="hint" id="c-url-h">${T('Вставьте ссылку — мы узнаем магазин и подставим категорию и типичный вес. Метки после «?» убираем для вашей приватности.', 'Paste a link and we will recognise the store and fill in the category and a typical weight. We strip tags after “?” for your privacy.')}</p>
+<p class="small" data-store-hint role="status" aria-live="polite"></p></div>
 <div class="f-field"><label for="c-usd">${T('Цена в магазине США, $', 'US store price, $')}</label>
 <input id="c-usd" name="usd" inputmode="decimal" autocomplete="off" value="200" required aria-describedby="c-usd-h c-usd-e">
 <p class="hint" id="c-usd-h">${T('От 90 до 10 000 $. Можно с запятой: 199,99.', 'From $90 to $10,000, e.g. 199.99.')}</p>
@@ -307,9 +312,15 @@ ${noscriptList(L, catalog.items)}`;
 <div class="f-field"><label for="c-cat">${T('Категория', 'Category')}</label>
 <select id="c-cat" name="cat" aria-describedby="c-cat-h">${catalog.categories.filter((c) => c.slug !== 'gift-cards').map((c) => `<option value="${c.slug}"${c.slug === 'other' ? ' selected' : ''}>${esc(L.lang === 'en' ? c.title_en : c.title_ru)}</option>`).join('')}</select>
 <p class="hint" id="c-cat-h" data-markup-hint></p></div>
+<div class="dims-row">
+<div class="f-field"><label for="c-rcat">${T('Тип товара для доставки', 'Item type for shipping')}</label>
+<select id="c-rcat" name="rcat">${[['general', 'Обычный товар', 'Regular item'], ['electronics_li', 'Техника с аккумулятором', 'Device with a battery'], ['power_bank', 'Пауэрбанк', 'Power bank'], ['perfume', 'Парфюм', 'Fragrance'], ['aerosol', 'Аэрозоль, спрей', 'Aerosol, spray'], ['oversize', 'Крупный предмет', 'Large item'], ['alcohol', 'Алкоголь', 'Alcohol']].map(([v, ru, en]) => `<option value="${v}">${T(ru, en)}</option>`).join('')}</select></div>
+<div class="f-field"><label for="c-qty">${T('Количество, шт.', 'Quantity')}</label><input id="c-qty" name="qty" inputmode="numeric" autocomplete="off" value="1"></div>
+</div>
 <fieldset class="f-dims"><legend>${T('Вес и размеры в упаковке (по желанию)', 'Packed weight and size (optional)')}</legend>
 <div class="dims-row">
-<div class="f-field"><label for="c-kg">${T('Вес, кг', 'Weight, kg')}</label><input id="c-kg" name="kg" inputmode="decimal" autocomplete="off" value="0.5"></div>
+<div class="f-field"><label for="c-kg">${T('Вес', 'Weight')}</label><input id="c-kg" name="kg" inputmode="decimal" autocomplete="off" value="0.5"></div>
+<div class="f-field"><label for="c-unit">${T('Единица', 'Unit')}</label><select id="c-unit" name="unit"><option value="kg">${T('кг', 'kg')}</option><option value="lb">${T('фунты', 'lb')}</option></select></div>
 <div class="f-field"><label for="c-l">${T('Длина, см', 'Length, cm')}</label><input id="c-l" name="l" inputmode="decimal" autocomplete="off" value="20"></div>
 <div class="f-field"><label for="c-w">${T('Ширина, см', 'Width, cm')}</label><input id="c-w" name="w" inputmode="decimal" autocomplete="off" value="15"></div>
 <div class="f-field"><label for="c-h">${T('Высота, см', 'Height, cm')}</label><input id="c-h" name="h" inputmode="decimal" autocomplete="off" value="10"></div>
@@ -320,8 +331,10 @@ ${noscriptList(L, catalog.items)}`;
 <section class="calc-out" aria-labelledby="co-h">
 <h2 id="co-h">${T('Расчёт', 'Estimate')} <span class="tag" data-calc-mode>${T('ориентир', 'estimate')}</span></h2>
 <div data-calc-out role="status" aria-live="polite"></div>
+<section class="route-out" aria-labelledby="ro-h"><h3 id="ro-h">${T('Маршрут доставки из США', 'Shipping route from the US')}</h3>
+<div data-route-out role="status" aria-live="polite"></div></section>
 <div class="cta-col">
-<a class="btn btn-primary" href="#lead" data-calc-lead>${T('Оставить заявку', 'Send a request')}</a>
+<a class="btn btn-primary" href="#lead" data-calc-lead>${T('Оформить заявку', 'Place a request')}</a>
 ${L.tgBtn('site_calculator')}
 </div>
 </section>
@@ -488,6 +501,7 @@ ${noscriptList(L, L.items('other'))}`;
     },
     {
       path: 'faq.html', page: 'faq', title: ['Вопросы и ответы', 'FAQ'],
+      faq: true,
       body: (L) => {
         const { T } = L;
         const items = faqItems(L);
@@ -576,26 +590,67 @@ function catTile(L, slug) {
   return `<li class="tile tile-${slug}"><a href="${L.href('catalog/' + slug + '/index.html')}"><span class="tile-title">${esc(L.lang === 'en' ? c.title_en : c.title_ru)}</span><span class="tile-meta">${n} ${T('позиций', 'items')}${slug === 'gift-cards' ? '' : ' · ' + T('работа', 'fee') + ' ' + m}</span></a></li>`;
 }
 
-function faqHtml(i) { return `<details class="faq"><summary>${i.q}</summary><div class="faq-a">${i.a}</div></details>`; }
+function faqHtml(i) { return `<details class="faq"${i.id ? ` id="${i.id}"` : ''}><summary>${i.q}</summary><div class="faq-a">${i.a}</div></details>`; }
+
+// Вопросы клиентов: 10 базовых + частые вопросы из корпуса BZ/80-OPERATIONS/CUSTOMER-FAQ-CORPUS.md (S4).
+// Правила: позитивно, коротко, без цифр (кроме предоплаты 50%), страны — только Россия и США.
+// [группа, вопрос RU, вопрос EN, ответ RU, ответ EN, ссылка?: [страница, RU, EN], менеджер?: true]
+const FAQ_DATA = [
+  ['price', 'Что входит в работу RUUSA?', 'What does RUUSA take care of?', 'Покупаем товар сами, везём в багаже курьера, проверяем и упаковываем в Москве, называем дату рейса. Работа RUUSA показана в расчёте отдельной строкой.', 'We buy the item ourselves, carry it in the courier’s baggage, check and pack it in Moscow and name the flight date. RUUSA’s fee is shown as a separate line in the estimate.', ['how-it-works.html', 'Подробно', 'Details']],
+  ['price', 'Сколько будет стоить товар с доставкой?', 'How much will the item cost with delivery?', 'Пришлите ссылку — посчитаем итоговую сумму в рублях с выкупом и доставкой, всё заранее.', 'Send us a link and we will work out the total in rubles, including the purchase and delivery, in advance.', ['calculator.html', 'Калькулятор', 'Calculator']],
+  ['price', 'Как считается цена?', 'How is the price calculated?', 'Цена магазина США по курсу ЦБ плюс работа RUUSA. Калькулятор покажет ориентир, менеджер рассчитает точно.', 'The US store price at the Bank of Russia rate plus RUUSA’s fee. The calculator gives an estimate; your manager gives the exact figure.', ['calculator.html', 'Калькулятор', 'Calculator']],
+  ['price', 'Есть ли скрытые платежи?', 'Are there any hidden fees?', 'Нет, итоговую сумму мы называем до оплаты, и она не меняется без вашего согласия.', 'No. We name the total before you pay, and it does not change without your consent.'],
+  ['price', 'Сколько стоит доставка за килограмм?', 'How much is delivery per kilogram?', 'Мы сразу считаем итоговую цену товара с доставкой. Калькулятор сам сравнит курьера и посылку и предложит лучший вариант.', 'We price the item together with delivery straight away. The calculator compares courier and parcel and suggests the better option.', ['calculator.html', 'Калькулятор', 'Calculator']],
+  ['pay', 'Как платить?', 'How do I pay?', 'Оплата в два этапа: 50% при заказе, 50% при получении. Доставка по России оплачивается отдельно — по тарифу СДЭК или Авито Доставки.', 'Pay in two steps: 50% when you order, 50% on delivery. Shipping in Russia is paid separately at the CDEK or Avito Delivery rate.'],
+  ['pay', 'Нужно платить всё сразу?', 'Do I have to pay everything at once?', 'Нет: предоплата 50% — и мы выкупаем товар именно для вас, вторая часть — при получении.', 'No: a 50% prepayment lets us buy the item just for you, and the rest is paid on delivery.'],
+  ['time', 'Сколько идёт заказ?', 'How long does an order take?', 'Обычно несколько недель от выкупа до получения — точный срок подскажем по вашему заказу.', 'Usually a few weeks from purchase to delivery; we will tell you the exact timing for your order.'],
+  ['time', 'Как часто рейсы?', 'How often are flights?', 'Курьеры летают регулярно — ближайшую дату показываем на странице рейсов.', 'Our couriers fly regularly; the next date is on the flights page.', ['flights.html', 'Рейсы', 'Flights']],
+  ['time', 'Успеете к празднику или дню рождения?', 'Will it arrive in time for a holiday or birthday?', 'Напишите дату — проверим ближайший рейс и честно скажем, успеваем ли.', 'Tell us the date, and we will check the next flight and tell you honestly whether we can make it.'],
+  ['trust', 'Как убедиться, что вы не обманете?', 'How can I be sure you are trustworthy?', 'Мы работаем открыто: показываем чек магазина и держим вас в курсе на каждом этапе.', 'We work openly: we show the store receipt and keep you updated at every stage.'],
+  ['trust', 'Какие гарантии, что товар приедет?', 'What guarantees are there that the item will arrive?', 'Мы присылаем подтверждение покупки и статусы по пути, а менеджер всегда на связи.', 'We send a purchase confirmation and status updates along the way, and your manager is always available.'],
+  ['trust', 'Это оригинал?', 'Is it the original?', 'Да, мы покупаем только на официальных сайтах брендов и в крупных магазинах США.', 'Yes, we only buy from official brand websites and major US stores.'],
+  ['trust', 'Как вы проверяете товар?', 'How do you check the item?', 'Покупаем в магазинах США, сверяем чек с заказом, фотографируем товар в Москве и передаём документы магазина вместе с ним.', 'We buy from US stores, match the receipt to the order, photograph the item in Moscow and pass on the store documents with it.'],
+  ['trust', 'Пришлёте чек из магазина?', 'Will you send the store receipt?', 'Да, по запросу пришлём чек или подтверждение заказа из магазина.', 'Yes, on request we send the receipt or the store’s order confirmation.'],
+  ['trust', 'Если товар пришёл бракованный?', 'What if the item arrives faulty?', 'Пришлите фото — разберёмся вместе и предложим решение.', 'Send us a photo, and we will sort it out together and offer a solution.'],
+  ['what', 'Что можно заказать?', 'What can I order?', 'Парфюмерию, косметику, витамины, одежду, часы, украшения, гаджеты и почти любой товар по ссылке.', 'Fragrance, cosmetics, vitamins, apparel, watches, jewelry, gadgets and almost any item by link.', null, true],
+  ['what', 'Где вы покупаете?', 'Where do you buy?', 'На официальных сайтах брендов и в больших магазинах США: Amazon, Nike, Sephora и других.', 'On official brand websites and at major US stores such as Amazon, Nike, Sephora and others.'],
+  ['what', 'Из каких магазинов можно заказать?', 'Which stores can I order from?', 'Почти из любого магазина США — пришлите ссылку. Калькулятор узнаёт популярные магазины и сам подставит категорию и вес.', 'Almost any US store: just send a link. The calculator recognises popular stores and fills in the category and weight.', ['calculator.html', 'Вставить ссылку', 'Paste a link']],
+  ['what', 'Можно ли привезти духи?', 'Can you bring perfume?', 'Пришлите ссылку на конкретный аромат — проверим, сможем ли привезти.', 'Send a link to the exact fragrance, and we will check whether we can bring it.'],
+  ['what', 'А технику с аккумулятором или пауэрбанк?', 'What about devices with batteries or power banks?', 'Технику с аккумуляторами проверяем по каждой модели — пришлите ссылку.', 'We check devices with batteries model by model, so send us a link.'],
+  ['what', 'Можно алкоголь или еду?', 'Can you bring alcohol or food?', 'Такое мы не возим, но с радостью поможем с другим товаром из США.', 'We do not carry these, but we will gladly help with any other item from the US.'],
+  ['what', 'Какой размер взять?', 'Which size should I choose?', 'Пришлите свои мерки в сантиметрах — подберём размер по таблице бренда.', 'Send your measurements in centimeters, and we will pick the size from the brand’s chart.'],
+  ['what', 'Есть ли подарочные сертификаты?', 'Can I give a RUUSA gift certificate?', 'Да — собственные сертификаты RUUSA на любой товар из США.', 'Yes — RUUSA’s own certificates for any item from the US.', ['gift-cards.html', 'Сертификаты', 'Certificates']],
+  ['what', 'Можно отправить подарок другому человеку?', 'Can I send a gift to someone else?', 'Да, укажите получателя и город — доставим ему.', 'Yes, tell us the recipient and city, and we will deliver to them.'],
+  ['ship', 'Доставляете в мой город?', 'Do you deliver to my city?', 'Да, по всей России — через СДЭК или Авито Доставку.', 'Yes, all over Russia, via CDEK or Avito Delivery.'],
+  ['ship', 'Как приходит заказ?', 'How does my order arrive?', 'Из Москвы — СДЭК до пункта выдачи или курьером, либо Авито Доставка. СДЭК считает больший из весов: физический или объёмный.', 'From Moscow via CDEK to a pickup point or by courier, or via Avito Delivery. CDEK charges the greater of physical or volumetric weight.', ['delivery.html', 'Доставка', 'Shipping']],
+  ['ship', 'Где мой заказ?', 'Where is my order?', 'Введите код заявки на странице статуса — или спросите Руслана в чате, он проверит и напишет.', 'Enter your request code on the status page, or ask Ruslan in chat and he will check.', ['track.html', 'Статус заказа', 'Order status']],
+  ['ship', 'Есть трек-номер?', 'Is there a tracking number?', 'Да, трек будет, когда посылка поедет по России, — пришлём сразу.', 'Yes, you get a tracking number once the parcel is on its way within Russia, and we send it right away.'],
+  ['change', 'Как изменить или отменить заказ?', 'How do I change or cancel an order?', 'Если товар ещё не выкуплен — напишите, и мы отменим или изменим заказ.', 'If the item has not been bought yet, message us and we will cancel or change the order.', null, true],
+  ['change', 'Можно вернуть, если не подошло?', 'Can I return it if it does not fit?', 'Если сообщите до отправки из США, постараемся вернуть в магазин. Поэтому мы заранее помогаем с выбором.', 'If you tell us before it leaves the US, we will try to return it to the store. That is why we help you choose in advance.'],
+  ['change', 'Вернёте деньги, если товара не будет в наличии?', 'Will you refund me if the item is out of stock?', 'Да, если магазин не сможет продать товар, вернём деньги или предложим замену.', 'Yes, if the store cannot sell the item, we refund you or suggest a replacement.'],
+  ['change', 'Какие документы я получу?', 'What documents will I get?', '', '', null, true],
+  ['contact', 'Как с вами связаться?', 'How can I reach you?', 'Пишите Руслану в чат на сайте, в Telegram или оставьте заявку с WhatsApp, MAX или телефоном — ответим там, где вам удобно.', 'Message Ruslan in the site chat or on Telegram, or send a request with WhatsApp, MAX or a phone number, and we reply wherever suits you.'],
+  ['contact', 'Руслан — бот или живой человек?', 'Is Ruslan a bot or a real person?', 'Руслан — ИИ-помощник RUUSA. Если вопрос сложный, он подключит менеджера.', 'Ruslan is RUUSA’s AI assistant. If a question is complex, he brings in a manager.'],
+];
+const FAQ_GROUPS = { price: ['Цена и расчёт', 'Price and estimates'], pay: ['Оплата', 'Payment'], time: ['Сроки и рейсы', 'Timing and flights'],
+  trust: ['Подлинность и доверие', 'Authenticity and trust'], what: ['Что можно заказать', 'What you can order'], ship: ['Доставка и статус', 'Delivery and status'],
+  change: ['Изменения заказа', 'Order changes'], contact: ['Связь с нами', 'Getting in touch'] };
+
+/** Плоские вопросы и ответы (текст) — для JSON-LD FAQPage и тестов. */
+export function faqPlain(lang) {
+  const T = (ru, en) => (lang === 'en' ? en : ru);
+  return FAQ_DATA.map(([g, qr, qe, ar, ae, , mgr]) => ({ g, q: T(qr, qe),
+    a: [T(ar, ae), mgr ? T('Все подробности уточняйте у менеджера.', 'Ask your manager for all the details.') : ''].filter(Boolean).join(' ') }));
+}
 
 function faqItems(L) {
   const { T } = L;
   const ask = (start) => `<p>${T('Все подробности уточняйте у менеджера', 'Ask your manager for all the details')}</p><p class="cta-row"><a class="btn btn-primary btn-sm" href="#lead" data-lead-open>${T('Оставить заявку', 'Send a request')}</a> ${L.tgBtn(start, 'Telegram', 'btn btn-tg btn-sm')}</p>`;
-  const g1 = T('Цена и оплата', 'Price and payment'); const g2 = T('Сроки и рейсы', 'Timing and flights');
-  const g3 = T('Подлинность и проверка', 'Authenticity and checks'); const g4 = T('Что можно заказать', 'What you can order');
-  const g5 = T('Доставка по России', 'Shipping in Russia'); const g6 = T('Изменения заказа', 'Order changes');
-  return [
-    { g: g1, q: T('Что входит в работу RUUSA?', 'What does RUUSA take care of?'), a: `<p>${T('Покупаем товар сами, везём в багаже курьера, проверяем и упаковываем в Москве, называем дату рейса. Работа RUUSA — 50–100% к цене магазина США и показана отдельной строкой.', 'We buy the item ourselves, carry it in the courier’s baggage, check and pack it in Moscow and name the flight date. RUUSA’s fee is 50–100% on top of the US store price and is shown as a separate line.')} <a href="${L.href('how-it-works.html')}">${T('Подробно', 'Details')}</a></p>` },
-    { g: g1, q: T('Как платить?', 'How do I pay?'), a: `<p>${T('Оплата в два этапа: 50% при заказе, 50% при получении. Доставка по РФ оплачивается отдельно — по тарифу СДЭК или Авито Доставки.', 'Pay in two steps: 50% when you order, 50% on delivery. Shipping in Russia is paid separately at the CDEK or Avito Delivery rate.')}</p>` },
-    { g: g1, q: T('Как считается цена?', 'How is the price calculated?'), a: `<p>${T('Цена магазина США × курс ЦБ × (1 + работа RUUSA). Калькулятор покажет ориентир, менеджер рассчитает точно.', 'US store price × Bank of Russia rate × (1 + RUUSA fee). The calculator gives an estimate; your manager gives the exact figure.')} <a href="${L.href('calculator.html')}">${T('Калькулятор', 'Calculator')}</a></p>` },
-    { g: g2, q: T('Как часто рейсы?', 'How often are flights?'), a: `<p>${T('2–4 раза в месяц.', '2–4 times a month.')} <a href="${L.href('flights.html')}">${T('Рейсы', 'Flights')}</a></p>${ask('site_faq')}` },
-    { g: g3, q: T('Как вы проверяете товар?', 'How do you check the item?'), a: `<p>${T('Покупаем в магазинах США, сверяем чек с заказом, фотографируем товар в Москве и передаём документы магазина вместе с ним.', 'We buy from US stores, match the receipt to the order, photograph the item in Moscow and pass on the store documents with it.')}</p>` },
-    { g: g4, q: T('Что можно заказать?', 'What can I order?'), a: `<p>${T('Парфюмерию, косметику, витамины, одежду, часы, украшения, гаджеты и почти любой товар по ссылке.', 'Fragrance, cosmetics, vitamins, apparel, watches, jewelry, gadgets and almost any item by link.')}</p>${ask('site_faq')}` },
-    { g: g4, q: T('Есть ли подарочные сертификаты?', 'Can I give a RUUSA gift certificate?'), a: `<p>${T('Да — собственные сертификаты RUUSA на любой товар из США.', 'Yes — RUUSA’s own certificates for any item from the US.')} <a href="${L.href('gift-cards.html')}">${T('Сертификаты', 'Certificates')}</a></p>` },
-    { g: g5, q: T('Как приходит заказ?', 'How does my order arrive?'), a: `<p>${T('Из Москвы — СДЭК до пункта выдачи или курьером, либо Авито Доставка. СДЭК считает больший из весов: физический или объёмный.', 'From Moscow via CDEK to a pickup point or by courier, or via Avito Delivery. CDEK charges the greater of physical or volumetric weight.')} <a href="${L.href('delivery.html')}">${T('Доставка', 'Shipping')}</a></p>` },
-    { g: g6, q: T('Как изменить или отменить заказ?', 'How do I change or cancel an order?'), a: ask('site_faq') },
-    { g: g6, q: T('Какие документы я получу?', 'What documents will I get?'), a: ask('site_faq') },
-  ];
+  return FAQ_DATA.map(([g, qr, qe, ar, ae, link, mgr], i) => {
+    const txt = T(ar, ae);
+    const a = (txt ? `<p>${L.esc(txt)}${link ? ` <a href="${L.href(link[0])}">${T(link[1], link[2])}</a>` : ''}</p>` : '') + (mgr ? ask('site_faq') : '');
+    return { id: 'q' + (i + 1), g: T(...FAQ_GROUPS[g]), q: L.esc(T(qr, qe)), a };
+  });
 }
 
 function legalBody(L) {

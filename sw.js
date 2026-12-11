@@ -1,7 +1,7 @@
 // RUUSA service worker (генерируется scripts/build.mjs из scripts/sw.template.js — не редактировать sw.js вручную).
 // HTML и data/*.json — network-first (свежие цены и тексты), офлайн — из кеша; ассеты с ?v= — cache-first.
 // Чужие домены (API бот-хаба, Telegram) не трогаем.
-const CACHE = 'ruusa-836ce7a3e1';
+const CACHE = 'ruusa-5b777f20ba';
 const SHELL = ['./', 'index.html', 'catalog/index.html', 'track.html', 'calculator.html', '404.html'];
 
 self.addEventListener('install', (e) => {

@@ -1,5 +1,6 @@
 // Главная: строка ближайшего рейса и быстрый расчёт.
-import { $, el, t, apiGet, dateFmt, ymdAdd, onFx, fxState, rub, rub0, loadCatalog, pageUrl, append } from '../core.js';
+import { $, el, t, apiGet, dateFmt, ymdAdd, onFx, fxState, rub, rub0, loadCatalog, loadJson, pageUrl, append } from '../core.js';
+import { detectStore, linkCalcQuery } from '../route.js';
 import { quote, boundsErrors, kToNumber } from '../money.js';
 import { parseNum } from './calculator.js';
 import { CUTOFF_DAYS } from './product.js';
@@ -23,6 +24,22 @@ export default async function () {
   }
   form.addEventListener('input', calc); form.addEventListener('submit', (e) => { e.preventDefault(); calc(); });
   onFx(calc); calc();
+
+  // «Вставьте ссылку — получите расчёт»: магазин по домену → калькулятор с категорией, весом и ссылкой.
+  const lf = $('[data-link-calc]'); const lh = $('[data-link-hint]');
+  if (lf) {
+    let cfg = null;
+    loadJson('data/route-config.json').then((x) => { cfg = x; }).catch(() => {});
+    lf.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = linkCalcQuery(lf.elements.url.value, cfg);
+      if (!q) { lh.textContent = t('lc_bad'); lf.elements.url.setAttribute('aria-invalid', 'true'); lf.elements.url.focus(); return; }
+      lf.elements.url.setAttribute('aria-invalid', 'false');
+      const st = cfg && detectStore(lf.elements.url.value, cfg);
+      if (st) lh.textContent = t('lc_found', { name: st.name });
+      location.href = pageUrl('calculator.html?' + new URLSearchParams(q));
+    });
+  }
 
   const ft = $('[data-flight-text]');
   try {

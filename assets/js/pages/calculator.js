@@ -1,7 +1,9 @@
-// Калькулятор: локальный расчёт (half-up до копейки) → кнопка «Оставить заявку» с price_usd и категорией.
-import { $, el, t, loadCatalog, onFx, fxState, rub, rub0, usd, fxFmt, dateFmt, num, field } from '../core.js';
+// Калькулятор: локальный расчёт (half-up до копейки) + автовыбор маршрута «курьер / посылка» (data/route-config.json)
+// + «вставь ссылку — получи расчёт» → кнопка «Оформить заявку» с price_usd, категорией и ссылкой.
+import { $, el, t, loadCatalog, loadJson, onFx, fxState, rub, rub0, usd, fxFmt, dateFmt, num, field } from '../core.js';
 import { quote, boundsErrors, isGolden, volumetricKg, chargeableKg, kToNumber } from '../money.js';
 import { prefillLead } from '../lead.js';
+import { chooseRoute, detectStore, routeCatFor } from '../route.js';
 import { HUB_API } from '../config.js';
 
 /** Подтверждение расчёта сервером (POST {HUB}/quote). Любая ошибка → null, остаётся локальная формула. */
@@ -56,12 +58,38 @@ export default async function () {
   const hint = $('[data-markup-hint]');
   const c = await loadCatalog();
   const f = form.elements;
+  const routeOut = $('[data-route-out]'); const storeHint = $('[data-store-hint]');
+  let cfg = null;
+  try { cfg = await loadJson('data/route-config.json'); } catch { cfg = null; }
+  const setRcat = (v) => { if (f.rcat && [...f.rcat.options].some((o) => o.value === v)) f.rcat.value = v; };
+  // ссылка на магазин США → категория, тип товара и типичный вес
+  function applyStore() {
+    const raw = f.url.value.trim();
+    if (!raw) { storeHint.textContent = ''; return; }
+    const st = cfg ? detectStore(raw, cfg) : null;
+    if (st) {
+      if ([...f.cat.options].some((o) => o.value === st.cat)) f.cat.value = st.cat;
+      setRcat(st.routeCat);
+      f.kg.value = String(st.weightKg); f.unit.value = 'kg';
+      const cat = c.categories.find((x) => x.slug === f.cat.value);
+      storeHint.textContent = t('st_found', { name: st.name, cat: cat ? field(cat, 'title') : '', kg: num(st.weightKg, 1) });
+    } else {
+      const u = cleanUrl(raw);
+      storeHint.textContent = u.host ? t('st_unknown', { host: u.host }) : '';
+    }
+  }
+  f.url.addEventListener('change', () => { applyStore(); compute(); });
+  f.url.addEventListener('paste', () => setTimeout(() => { applyStore(); compute(); }, 0));
+  f.cat.addEventListener('change', () => { if (cfg) setRcat(routeCatFor(f.cat.value, cfg)); });
 
   // предзаполнение из адресной строки (?usd=&cat=&url=)
   const qp = new URLSearchParams(location.search);
   if (qp.get('usd')) f.usd.value = qp.get('usd');
   if (qp.get('cat') && [...f.cat.options].some((o) => o.value === qp.get('cat'))) f.cat.value = qp.get('cat');
   if (qp.get('url')) f.url.value = qp.get('url');
+  if (cfg) setRcat(routeCatFor(f.cat.value, cfg));
+  if (qp.get('url')) applyStore();
+  if (qp.get('kg') && parseNum(qp.get('kg'))) f.kg.value = qp.get('kg');
 
   let current = null;
   function setErr(name, msg) {
@@ -75,7 +103,7 @@ export default async function () {
   // Иначе change по blur пересобирает блок расчёта, кнопка «Оставить заявку» сдвигается и клик теряется.
   let lastKey = '';
   function compute(force = false) {
-    const key = [f.usd.value, f.cat.value, f.url.value, f.kg.value, f.l.value, f.w.value, f.h.value, fxState.usd_rub, fxState.date].join('|');
+    const key = [f.usd.value, f.cat.value, f.url.value, f.kg.value, f.unit.value, f.rcat.value, f.qty.value, f.l.value, f.w.value, f.h.value, fxState.usd_rub, fxState.date].join('|');
     if (!force && key === lastKey) return;
     lastKey = key;
     const cat = c.categories.find((x) => x.slug === f.cat.value);
@@ -83,6 +111,7 @@ export default async function () {
     hint.textContent = t('markup_hint', { m, range: cat.markup_min === cat.markup_max ? cat.markup_min + '%' : `${cat.markup_min}–${cat.markup_max}%` });
     const usdS = parseNum(f.usd.value);
     out.replaceChildren(); current = null;
+    const route = renderRoute(usdS);
     mode.textContent = t('preliminary');
     if (!usdS || boundsErrors({ priceUsd: usdS }).length) {
       setErr('usd', t('err_usd_bounds'));
@@ -91,9 +120,9 @@ export default async function () {
     }
     setErr('usd', '');
     const u = cleanUrl(f.url.value);
-    if (!fxState.usd_rub) { out.append(el('p', null, t('fx_none'))); current = { usd: usdS, cat: cat.slug, m, q: null, url: u.url || '' }; return; }
+    if (!fxState.usd_rub) { out.append(el('p', null, t('fx_none'))); current = { usd: usdS, cat: cat.slug, m, q: null, url: u.url || '', route }; return; }
     const q = quote(usdS, fxState.usd_rub, m);
-    current = { usd: usdS, cat: cat.slug, m, q, url: u.url || '' };
+    current = { usd: usdS, cat: cat.slug, m, q, url: u.url || '', route };
     const rows = [
       [t('o_usd'), usd(usdS)],
       [t('o_fx', { date: dateFmt(fxState.date) }), fxFmt(fxState.usd_rub) + ' ₽/$'],
@@ -129,6 +158,27 @@ export default async function () {
     askServer(usdS, cat.slug);
   }
 
+  // Маршрут «курьер / посылка»: рекомендация, короткое объяснение и сравнение двух вариантов в рублях.
+  function renderRoute(usdS) {
+    routeOut.replaceChildren();
+    if (!cfg) { routeOut.append(el('p', { class: 'small' }, t('r_cfg_none'))); return null; }
+    const kg = parseNum(f.kg.value);
+    if (!usdS || !kg) { routeOut.append(el('p', { class: 'small' }, t('r_bad'))); return null; }
+    const dims = [f.l.value, f.w.value, f.h.value].map(parseNum);
+    const r = chooseRoute({ priceUsd: usdS, weightKg: kg, unit: f.unit.value, dims: dims.every(Boolean) ? dims : null,
+      cat: f.rcat.value, qty: parseNum(f.qty.value) || 1, usdRub: fxState.usd_rub }, cfg);
+    if (r.reason === 'bad_input') { routeOut.append(el('p', { class: 'small' }, t('r_bad'))); return null; }
+    const why = r.reason === 'manual' ? t('r_why_manual') : r.reason === 'faster' ? t('r_why_faster')
+      : r.reason === 'only' ? t('r_why_only_' + r.route) : t('r_why_cheaper_' + r.route);
+    const val = (x, name) => (x.allowed ? t('r_val', { r: rub0(x.rub) }) + (r.route === name ? ' · ' + t('r_chosen') : '') : t('r_ask'));
+    routeOut.append(
+      el('p', { class: 'route-pick', 'data-route': r.route }, el('strong', null, t('r_pick_' + r.route))),
+      el('p', null, why),
+      outList([[t('r_courier'), val(r.courier, 'courier'), r.route === 'courier' ? 'strong' : ''], [t('r_parcel'), val(r.parcel, 'parcel'), r.route === 'parcel' ? 'strong' : '']]),
+      el('p', { class: 'small muted' }, t('r_weight', { w: num(r.w, 2) }) + '. ' + t('r_note')));
+    return r;
+  }
+
   // Сервер подтверждает сумму по курсу дня; устаревшие ответы отбрасываются, ошибки — тихо (локальный расчёт уже показан).
   let srvTimer; let seq = 0; const box = el('div', { class: 'server-quote', 'aria-live': 'polite' });
   function askServer(usdS, cat) {
@@ -159,7 +209,8 @@ export default async function () {
     const cat = c.categories.find((x) => x.slug === current.cat);
     const r = current.q ? t('price_from', { r: rub0(Math.round(kToNumber(current.q.goodsK))) })
       : current.srv ? t('price_from', { r: rub0(Math.round(current.srv.goods)) }) : '—';
-    prefillLead({ what: t('calc_lead_what', { usd: usd(current.usd), cat: field(cat, 'title'), url: current.url ? ', ' + current.url : '', r }),
+    const rt = current.route && current.route.route !== 'manager' ? t('calc_lead_route', { route: t('r_' + current.route.route).toLowerCase() }) : '';
+    prefillLead({ what: t('calc_lead_what', { usd: usd(current.usd), cat: field(cat, 'title'), url: current.url ? ', ' + current.url : '', r }) + rt,
       category: current.cat, price_usd: current.usd, source: 'site_calculator' });
   });
 }

@@ -24,7 +24,7 @@ test('pages are indexable; robots.txt allows crawling with Sitemap; sitemap has 
 test('API host is one constant (config.js) mirrored in CSP; consent is a privacy note, not a checkbox', () => {
   const cfg = read('assets/js/config.js');
   const origin = cfg.match(/export const SERVICE_ORIGIN = '(https:\/\/[^']+)'/)[1];
-  assert.equal(origin, 'https://adminruusa.pplx.app');
+  assert.equal(origin, 'https://ru-usa.pplx.app');
   const lead = read('assets/js/lead.js');
   assert.match(lead, /consent: true/);
   assert.ok(!lead.includes('err_consent') && !read('assets/js/i18n.js').includes('err_consent'));

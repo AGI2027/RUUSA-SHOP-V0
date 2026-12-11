@@ -22,7 +22,8 @@ export function buildLead(v) {
   if (c.errors.group) errors.contacts = E.group;
   else { const bad = REQUIRED_CHANNELS.find((k) => c.errors[k]); if (bad) { errors.contacts = E[bad]; errors.field = bad; } }
   if (c.errors.email) errors.email = E.email;
-  if (errors.what || errors.contacts || errors.email) return { errors };
+  if (c.errors.vk) errors.vk = E.vk;
+  if (errors.what || errors.contacts || errors.email || errors.vk) return { errors };
   const body = { what, ...c.contacts, ...legacyContact(c.contacts), consent: true, source: String(v.source || 'site_home').slice(0, 64), website: String(v.website || '') };
   const name = String(v.name || '').trim().slice(0, 60);
   if (name) body.name = name;
@@ -100,7 +101,7 @@ function errorView(out, r, start) {
   initChannels(out);
 }
 
-const FIELDS = ['what', 'name', 'telegram', 'whatsapp', 'max', 'phone', 'email', 'website', 'category', 'product_slug', 'price_usd'];
+const FIELDS = ['what', 'name', 'telegram', 'whatsapp', 'max', 'phone', 'email', 'vk', 'website', 'category', 'product_slug', 'price_usd'];
 
 export function initLead() {
   for (const a of $$('[data-lead-open]')) a.addEventListener('click', (e) => { if ($('#lead')) { e.preventDefault(); openLead(); } });
@@ -110,7 +111,7 @@ export function initLead() {
     const btn = $('[data-lead-btn]', form);
     form.addEventListener('input', (e) => {
       const n = e.target.name;
-      if (n === 'what' || n === 'email') setErr(form, n, '');
+      if (n === 'what' || n === 'email' || n === 'vk') setErr(form, n, '');
       if (REQUIRED_CHANNELS.includes(n)) { setErr(form, 'contacts', ''); for (const k of REQUIRED_CHANNELS) form.elements[k].setAttribute('aria-invalid', 'false'); }
     });
     let sending = false;
@@ -123,10 +124,11 @@ export function initLead() {
       const { body, errors } = buildLead(v);
       setErr(form, 'what', errors && errors.what);
       setErr(form, 'email', errors && errors.email);
+      setErr(form, 'vk', errors && errors.vk);
       setErr(form, 'contacts', errors && errors.contacts);
       for (const k of REQUIRED_CHANNELS) f[k].setAttribute('aria-invalid', errors && errors.contacts && (!errors.field || errors.field === k) ? 'true' : 'false');
       if (errors) {
-        if (errors.what) f.what.focus(); else if (errors.contacts) f[errors.field || 'telegram'].focus(); else f.email.focus();
+        if (errors.what) f.what.focus(); else if (errors.contacts) f[errors.field || 'telegram'].focus(); else if (errors.email) f.email.focus(); else f.vk.focus();
         return;
       }
       sending = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true');
