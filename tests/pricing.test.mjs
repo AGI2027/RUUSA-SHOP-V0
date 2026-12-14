@@ -78,7 +78,7 @@ test('bundled catalog prices equal the pricing formula', () => {
 const ITEM_KEYS = new Set(['slug', 'cat', 'brand', 'title_ru', 'title_en', 'desc_ru', 'desc_en', 'price_usd_ref',
   'markup_pct', 'price_rub_ref', 'weight_kg', 'dims_cm', 'liquid_ml', 'battery', 'golden_zone', 'trunk_score',
   'not_in_trunk', 'warnings', 'footnotes', 'tags', 'bundle_qty', 'price_estimated', 'sale_mode', 'bv', 'origin', 'hue']);
-const TOP_KEYS = new Set(['version', 'origin', 'fx', 'categories', 'footnotes', 'items']);
+const TOP_KEYS = new Set(['version', 'origin', 'fx', 'categories', 'items']);
 const CATS = ['cosmetics', 'perfume', 'vitamins', 'apparel', 'watches', 'jewelry', 'gadgets', 'gift-cards', 'other', 'parcel'];
 
 test('catalog: only allowlisted fields', () => {
@@ -94,13 +94,25 @@ test('catalog: only allowlisted fields', () => {
   walk(cat, '$');
 });
 
-test('catalog: content denylist (Apple gift cards, Meta, Rx)', () => {
-  const bad = [/apple\s*gift|itunes|app\s*store\s*card/i, /\bmeta\b|ray-ban\s*\|\s*meta|instagram|facebook/i,
-    /рецептурн|prescription|\bRx\b/i];
+// D24 (решение владельца, 14.12.2026): стоп-листов категорий нет. Apple Gift Card, карты магазинов США и товары Meta
+// остаются в витрине со сноской: item.footnotes — номера пунктов из data/legal-clauses.json (п. 11.3, 11.4, 9.3).
+const CLAUSES = JSON.parse(readFileSync(new URL('../data/legal-clauses.json', import.meta.url), 'utf8')).clauses.map((c) => c.n);
+
+test('catalog: D24 — Apple/US store gift cards and Meta items carry their footnote clause; Rx stays out', () => {
+  const need = [[/apple\s*gift/i, '11.3'], [/gift card/i, '11.4'], [/\bmeta\b/i, '9.3']];
+  let apple = 0;
+  let meta = 0;
   for (const it of cat.items) {
     const text = [it.brand, it.title_ru, it.title_en, it.desc_ru, it.desc_en].join(' ');
-    for (const re of bad) assert.ok(!re.test(text), `${it.slug} matches ${re}`);
+    assert.ok(!/рецептурн|prescription|\bRx\b/i.test(text), it.slug);
+    assert.ok(!/\*\d/.test(text), `${it.slug}: old *N footnote in text`);
+    const hit = need.find(([re]) => re.test(text));
+    if (hit) assert.deepEqual(it.footnotes, [hit[1]], it.slug);
+    if (hit && hit[1] === '11.3') apple += 1;
+    if (hit && hit[1] === '9.3') meta += 1;
   }
+  assert.ok(apple >= 1, 'Apple Gift Card is in the storefront');
+  assert.ok(meta >= 1, 'Meta items are in the storefront');
 });
 
 test('catalog: ≥10 items in each of 10 categories, unique slugs, bounds', () => {
@@ -111,17 +123,15 @@ test('catalog: ≥10 items in each of 10 categories, unique slugs, bounds', () =
     assert.match(it.slug, /^[a-z0-9-]{3,64}$/);
     assert.ok(!slugs.has(it.slug), 'dup ' + it.slug); slugs.add(it.slug);
     assert.ok(CATS.includes(it.cat));
-    assert.ok(it.footnotes.every((n) => Number.isInteger(n) && n >= 1 && n <= 15), it.slug);
+    assert.ok(Array.isArray(it.footnotes) && it.footnotes.every((n) => CLAUSES.includes(n)), it.slug);
     if (it.price_usd_ref != null) {
       assert.ok(it.price_usd_ref >= 90 && it.price_usd_ref <= 10000, it.slug);
       const c = cat.categories.find((x) => x.slug === it.cat);
       assert.ok(it.markup_pct >= c.markup_min && it.markup_pct <= c.markup_max, it.slug);
     }
-    if (it.cat === 'gift-cards') assert.equal(it.brand, 'RUUSA', it.slug);
-    if (it.cat === 'perfume') assert.ok(it.footnotes.includes(8), it.slug);
-    if (it.cat === 'parcel') assert.ok(it.footnotes.includes(11), it.slug);
+    if (it.sale_mode === 'certificate') assert.deepEqual([it.brand, it.footnotes], ['RUUSA', ['11.1']], it.slug);
   }
-  assert.equal(cat.footnotes.length, 15);
+  assert.ok(!('footnotes' in cat), 'old *1–*15 list moved to data/legal-clauses.json');
 });
 
 test('demo tracking codes cannot collide with live codes', () => {

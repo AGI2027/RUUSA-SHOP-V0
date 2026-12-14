@@ -326,9 +326,16 @@ export function productHref(it) {
   if (it.sale_mode === 'certificate') return pageUrl('gift-cards.html#' + it.slug);
   return pageUrl('catalog/item/' + encodeURIComponent(it.slug) + '.html');
 }
+/** Сноска карточки (как itemFn в scripts/pages.mjs): «* см. п. N.M»; для товаров Meta — формулировка п. 9.3. */
+export function itemFn(it) {
+  const n = Array.isArray(it.footnotes) ? it.footnotes : [];
+  if (!n.length) return '';
+  return '* ' + (n.includes('9.3') ? t('fn_meta') + '; ' : '') + t('fn_see', { n: n.join(', ') });
+}
 export function card(it, { onCompare } = {}) {
   const li = el('li', { class: 'card', 'data-slug': it.slug });
-  const title = field(it, 'title');
+  const fn = itemFn(it);
+  const title = field(it, 'title') + (fn ? '*' : '');
   const a = el('a', { href: productHref(it), class: 'card-link' }, title);
   const favOn = favs().includes(it.slug);
   const favBtn = el('button', { type: 'button', class: 'btn-icon', 'aria-pressed': favOn ? 'true' : 'false' },
@@ -358,6 +365,7 @@ export function card(it, { onCompare } = {}) {
     it.sale_mode === 'preorder' && it.trunk_score != null
       ? el('p', { class: 'small muted' }, t('trunk_idx', { s: num(it.trunk_score, 1) }), ' · ', t('weight_kg', { w: num(it.weight_kg, 2) }))
       : null,
+    fn ? el('p', { class: 'small muted card-fn' }, fn) : null,
     actions,
   ]);
   return li;

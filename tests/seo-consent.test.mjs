@@ -28,15 +28,17 @@ test('API host is one constant (config.js) mirrored in CSP; consent is a privacy
   const lead = read('assets/js/lead.js');
   assert.match(lead, /consent: true/);
   assert.ok(!lead.includes('err_consent') && !read('assets/js/i18n.js').includes('err_consent'));
-  for (const [f, txt] of [['index.html', 'Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам.'],
-    ['en/index.html', 'We care about your privacy. Our company does not store your personal data or share it with third parties.']]) {
+  for (const [f, txt] of [['index.html', 'Заботимся о вашей конфиденциальности. Ваши данные используем только для связи по заявке и вашего заказа*².'],
+    ['en/index.html', 'We care about your privacy. We use your data only to contact you about your request and fulfil your order*².']]) {
     const h = read(f);
     assert.ok(h.includes("connect-src 'self' " + origin + '; font-src'), f);
     assert.ok(!/name="consent"/.test(h), f);
     assert.ok(h.includes('<p class="consent-note">' + txt + ' <span aria-hidden="true">✅</span></p>'), f);
+    // сноски формы — обычным текстом: *¹ WhatsApp (п. 9.3), *² данные (п. 10.3)
+    assert.match(h, /<p class="small muted lead-fn">\*¹ WhatsApp[^<]*Meta Platforms Inc\.; (см\. п\.|see section) 9\.3 · \*² (см\. п\.|see section) 10\.3<\/p>/, f);
   }
-  assert.ok(read('legal.html').includes('Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам. ✅'));
-  assert.ok(read('en/legal.html').includes('Our company does not store your personal data or share it with third parties. ✅'));
+  assert.ok(read('legal.html').includes('Ваши данные используем только для связи по заявке и вашего заказа*. ✅'));
+  assert.ok(read('en/legal.html').includes('We use your data only to contact you about your request and fulfil your order*. ✅'));
   for (const f of ['legal.html', 'en/legal.html']) assert.ok(!read(f).includes('/delete_my_data'), f);
 });
 

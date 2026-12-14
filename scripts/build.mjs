@@ -12,6 +12,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK = process.argv.includes('--check');
 const SITE = 'https://agi2027.github.io/RUUSA-SHOP-V0/';
 const catalog = JSON.parse(readFileSync(join(ROOT, 'data/catalog.json'), 'utf8'));
+// Реестр пунктов для сносок «* см. п. N.M» (номера — из документа для юриста).
+const clauses = JSON.parse(readFileSync(join(ROOT, 'data/legal-clauses.json'), 'utf8')).clauses;
 
 // Версия ассетов = хеш содержимого assets/ и data/ (детерминированно, не зависит от git).
 function walk(dir) {
@@ -64,6 +66,8 @@ function makeL(lang, path) {
     asset: (p) => root + p,
     cat: (slug) => catalog.categories.find((c) => c.slug === slug),
     items: (slug) => catalog.items.filter((i) => i.cat === slug),
+    clauses,
+    privacy: PRIVACY,
   };
   // Кнопка Telegram с deep-link (start=site_<page> или произвольный параметр).
   L.tgBtn = (start, label, cls = 'btn btn-tg') =>
@@ -80,6 +84,16 @@ function makeL(lang, path) {
   L.leadForm = (opts) => leadForm(L, opts);
   return L;
 }
+
+// Строка о конфиденциальности и сноски формы (*¹ WhatsApp — п. 9.3, *² данные — п. 10.3): обычный текст, без разметки сносок.
+export const PRIVACY = {
+  ru: 'Заботимся о вашей конфиденциальности. Ваши данные используем только для связи по заявке и вашего заказа*².',
+  en: 'We care about your privacy. We use your data only to contact you about your request and fulfil your order*².',
+};
+export const LEAD_FN = {
+  ru: '*¹ WhatsApp — сервис компании Meta Platforms Inc.; см. п. 9.3 · *² см. п. 10.3',
+  en: '*¹ WhatsApp is a service of Meta Platforms Inc.; see section 9.3 · *² see section 10.3',
+};
 
 /**
  * Общий компонент «Оставить заявку»: ≤4 поля (что купить · способ связи с контактом · имя · согласие).
@@ -100,7 +114,7 @@ ${opts.extra || ''}
 <p class="hint" id="ld-contacts-h">${T('Заполните хотя бы одно поле — менеджер ответит там, где вам удобно.', 'Fill in at least one field, and a manager will reply where it suits you.')}</p>
 <div class="contact-grid">
 <div><label for="ld-tg">Telegram</label><input id="ld-tg" name="telegram" maxlength="64" autocomplete="off" spellcheck="false" placeholder="@username"></div>
-<div><label for="ld-wa">WhatsApp</label><input id="ld-wa" name="whatsapp" maxlength="32" inputmode="tel" autocomplete="off" placeholder="+7 900 000-00-00"></div>
+<div><label for="ld-wa">WhatsApp*¹</label><input id="ld-wa" name="whatsapp" maxlength="32" inputmode="tel" autocomplete="off" placeholder="+7 900 000-00-00"></div>
 <div><label for="ld-max">MAX</label><input id="ld-max" name="max" maxlength="64" autocomplete="off" spellcheck="false" placeholder="${T('телефон или ник', 'phone or username')}"></div>
 <div><label for="ld-phone">${T('Телефон', 'Phone')}</label><input id="ld-phone" name="phone" type="tel" maxlength="32" inputmode="tel" autocomplete="tel" placeholder="+7 900 000-00-00"></div>
 </div>
@@ -113,7 +127,8 @@ ${opts.extra || ''}
 <input type="hidden" name="category" value="${esc(opts.category || '')}"><input type="hidden" name="product_slug" value="${esc(opts.slug || '')}"><input type="hidden" name="price_usd" value="">
 ${opts.note ? `<p class="small muted">${opts.note}</p>` : ''}
 <p class="cta-row"><button class="btn btn-primary" type="submit" data-lead-btn>${opts.cta || T('Отправить заявку', 'Send request')}</button> <button class="btn btn-ghost" type="button" data-chat-open>${T('Спросить Руслана в чате', 'Ask Ruslan in chat')}</button></p>
-<p class="consent-note">${T('Заботимся о вашей конфиденциальности. Наша компания не хранит ваши персональные данные и не передаёт их третьим лицам.', 'We care about your privacy. Our company does not store your personal data or share it with third parties.')} <span aria-hidden="true">✅</span></p>
+<p class="consent-note">${T(PRIVACY.ru, PRIVACY.en)} <span aria-hidden="true">✅</span></p>
+<p class="small muted lead-fn">${T(LEAD_FN.ru, LEAD_FN.en)}</p>
 </form>
 <div class="lead-out" data-lead-out role="status" aria-live="polite"></div>
 </section>`;

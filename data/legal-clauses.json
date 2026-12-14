@@ -1,0 +1,105 @@
+{
+  "about": "Реестр пунктов для сносок витрины. В тексте страницы — знак * у слова, внизу карточки или страницы — строка «* см. п. N.M» / «* see section N.M». Номера совпадают с нумерацией документа для юриста RUUSA (14.12.2026).",
+  "clauses": [
+    {
+      "n": "2.5",
+      "ru": "Посылку принимаем после проверки и описи содержимого вместе с менеджером.",
+      "en": "We accept a parcel after checking and listing its contents together with a manager."
+    },
+    {
+      "n": "3.3",
+      "ru": "Ассортимент подбираем с учётом правил США; менеджер проверит выбранный товар до оплаты.",
+      "en": "We select the range in line with US rules; your manager checks the chosen item before payment."
+    },
+    {
+      "n": "4.3",
+      "ru": "Парфюмерию, аэрозоли и технику с батареями везём по авиационным нормам; объём подскажет менеджер.",
+      "en": "We carry fragrance, aerosols and battery-powered devices under aviation rules; your manager will suggest the volume."
+    },
+    {
+      "n": "5.1",
+      "ru": "Ввоз оформляем по действующим правилам; полную сумму со всеми платежами назовём до оплаты.",
+      "en": "We handle import under the current rules and name the full amount with all charges before you pay."
+    },
+    {
+      "n": "7.3",
+      "ru": "Товар передаём с документами, которые нужны для его категории; подробности расскажет менеджер.",
+      "en": "Items come with the documents their category needs; your manager will share the details."
+    },
+    {
+      "n": "7.4",
+      "ru": "Витамины и БАДы подбираем с проверкой состава и регистрации; детали уточнит менеджер.",
+      "en": "We pick vitamins and supplements after checking their ingredients and registration; your manager will confirm the details."
+    },
+    {
+      "n": "7.10",
+      "ru": "Покупаем в официальных магазинах США и сохраняем чек покупки — его можно запросить у менеджера.",
+      "en": "We buy from official US stores and keep the receipt; you can request it from your manager."
+    },
+    {
+      "n": "7.11",
+      "ru": "Иллюстрации товаров на сайте — авторские работы.",
+      "en": "Product illustrations on the site are original artwork."
+    },
+    {
+      "n": "7.12",
+      "ru": "Названия брендов указаны для описания товаров; товарные знаки принадлежат их владельцам.",
+      "en": "Brand names describe the products; trademarks belong to their owners."
+    },
+    {
+      "n": "8.1",
+      "ru": "Условия заказа — в договоре RUUSA и в подтверждении от менеджера.",
+      "en": "Order terms are set out in the RUUSA contract and in your manager’s confirmation."
+    },
+    {
+      "n": "8.3",
+      "ru": "Цена — ориентир по курсу ЦБ РФ на указанную дату; точную сумму менеджер подтвердит до оплаты.",
+      "en": "The price is an estimate at the Bank of Russia rate on the stated date; your manager confirms the exact amount before payment."
+    },
+    {
+      "n": "8.4",
+      "ru": "Оплата в два этапа: 50% при оформлении, остаток — при получении товара.",
+      "en": "Payment comes in two steps: 50% when you order and the rest when you receive the item."
+    },
+    {
+      "n": "9.3",
+      "ru": "Meta Platforms Inc. признана экстремистской организацией, её деятельность в РФ запрещена.",
+      "en": "Meta Platforms Inc. is designated an extremist organization; its activities are banned in Russia."
+    },
+    {
+      "n": "10.3",
+      "ru": "Данные используем для вашего заказа и передаём службе доставки; правила — в разделе о согласии на обработку данных.",
+      "en": "We use your data for your order and share it with the delivery service; the rules are in the data consent section."
+    },
+    {
+      "n": "10.12",
+      "ru": "Руслан — ИИ-помощник RUUSA; в любой момент можно позвать менеджера-человека.",
+      "en": "Ruslan is RUUSA’s AI assistant; you can ask for a human manager at any time."
+    },
+    {
+      "n": "11.1",
+      "ru": "Сертификат RUUSA применяется к любому заказу RUUSA; срок действия указан на сертификате.",
+      "en": "A RUUSA certificate applies to any RUUSA order; its validity period is printed on the certificate."
+    },
+    {
+      "n": "11.3",
+      "ru": "Подарочные карты Apple используются по условиям Apple для магазинов США; детали подскажет менеджер.",
+      "en": "Apple gift cards are used under Apple’s terms for US stores; your manager will share the details."
+    },
+    {
+      "n": "11.4",
+      "ru": "Карты магазинов США применяются по правилам магазина, который их выпустил; детали — у менеджера.",
+      "en": "US store cards are used under the rules of the store that issued them; your manager will share the details."
+    },
+    {
+      "n": "12.7",
+      "ru": "Доставка по России — СДЭК или Авито Доставка по тарифу перевозчика; сумму покажем при оформлении.",
+      "en": "Shipping in Russia is by CDEK or Avito Delivery at the carrier’s rate; we show the amount when you order."
+    },
+    {
+      "n": "15.1",
+      "ru": "Сайт работает в ознакомительном режиме: оплата показана как пример, условия подтвердит менеджер.",
+      "en": "The site runs in preview mode: payment is shown as an example; your manager confirms the order terms."
+    }
+  ]
+}

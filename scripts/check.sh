@@ -10,7 +10,7 @@ API_ORIGIN=$(grep -oE "^export const SERVICE_ORIGIN = 'https://[a-z0-9.-]+'" ass
 [ -n "$API_ORIGIN" ] || err "SERVICE_ORIGIN constant not found in assets/js/config.js"
 
 for f in README.md SECURITY.md NOTICE .gitignore .github/CODEOWNERS index.html en/index.html 404.html robots.txt \
-  sitemap.xml assets/img/og.png assets/js/lead.js assets/js/config.js assets/js/chat.js assets/js/contacts.js assets/css/chat.css scripts/build.mjs scripts/pages.mjs data/catalog.json data/demo-tracks.json tests/pricing.test.mjs; do
+  sitemap.xml assets/img/og.png assets/js/lead.js assets/js/config.js assets/js/chat.js assets/js/contacts.js assets/css/chat.css scripts/build.mjs scripts/pages.mjs data/catalog.json data/demo-tracks.json data/legal-clauses.json tests/pricing.test.mjs tests/footnotes.test.mjs; do
   [ -e "$f" ] || err "MISSING: $f"
 done
 
@@ -91,7 +91,7 @@ for f in index.html en/index.html; do grep -q '"@type":"WebSite"' "$f" || err "N
 # 4. Сборка актуальна (сгенерированные страницы закоммичены)
 node scripts/build.mjs --check || err "BUILD OUTPUT OUT OF DATE: run node scripts/build.mjs"
 
-# 5. Unit-тесты: расчёт half-up, allow/deny-лист каталога, ≥10 позиций на категорию
+# 5. Unit-тесты: расчёт half-up, allowlist полей каталога, сноски «* см. п. N.M» по реестру data/legal-clauses.json (D24), ≥10 позиций на категорию
 node --test tests/ || err "NODE TESTS"
 
 # 6. Каталог: ≥10 позиций в каждой категории (дублирует тест, чтобы ошибка была видна явно)

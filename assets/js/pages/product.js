@@ -1,7 +1,7 @@
 // Карточка товара: ориентир цены, схема чемодана, характеристики, ближайший рейс, «Заказать» → заявка, похожие.
 import {
   $, el, svgEl, t, field, pick, loadCatalog, onFx, priceBlock, badges, placeholder, num, pageUrl, itemPrice,
-  rub0, apiGet, dateFmt, ymdAdd, toggleFav, favs, card, append, LANG, productHref,
+  rub0, apiGet, dateFmt, ymdAdd, toggleFav, favs, card, append, LANG, productHref, itemFn,
 } from '../core.js';
 import { volumetricKg, chargeableKg, kToNumber } from '../money.js';
 import { prefillLead, tgStart } from '../lead.js';
@@ -48,7 +48,7 @@ export default async function () {
   const crumb = $('[data-crumb-cat]');
   crumb.replaceChildren(el('a', { href: pageUrl('catalog/' + it.cat + '/index.html') }, catName), ' / ',
     el('span', { 'aria-current': 'page' }, field(it, 'title')));
-  $('[data-title]').textContent = field(it, 'title');
+  $('[data-title]').textContent = field(it, 'title') + (itemFn(it) ? '*' : '');
   status.remove();
   $('[data-product-static]')?.remove();
 
@@ -78,7 +78,8 @@ export default async function () {
 
   const dateBox = el('p', { class: 'date-logic', role: 'status' }, t('date_loading'));
   const know = el('section', { 'aria-labelledby': 'pk-h' }, el('h2', { id: 'pk-h' }, t('know')),
-    el('p', null, field(it, 'desc')));
+    el('p', null, field(it, 'desc')),
+    itemFn(it) && !$('.item-fn') ? el('p', { class: 'small muted item-fn' }, itemFn(it)) : null);
 
   const left = el('div', null, placeholder(it, { large: true }), suitcase(it));
   const right = el('div', null, el('p', { class: 'brand' }, it.brand), badges(it), priceSlot, ctaSlot, dateBox);

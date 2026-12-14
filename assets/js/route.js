@@ -114,7 +114,7 @@ export function routeLimits(input, cfg) {
  * Правило автовыбора (раздел 4 модели).
  * input: { priceUsd, weightKg, unit?, dims?, cat, qty?, wh?, litersPerUnit?, maxSideCm?, mode?, usdRub? }
  * → { route: 'courier' | 'parcel' | 'manager', reason, limits, courier: {allowed, usd, rub, days}, parcel: {...}, w }
- * reason: 'cheaper' | 'faster' (разница < tie_break_pct) | 'only' (второй маршрут закрыт ограничениями) | 'manual' | 'bad_input'
+ * reason: 'cheaper' | 'faster' (разница < tie_break_pct) | 'only' (подходит один маршрут) | 'manual' | 'bad_input'
  */
 export function chooseRoute(input, cfg) {
   const P = num(input.priceUsd);
