@@ -1,5 +1,5 @@
 // Трекинг: бот-хаб RUUSA (GET {HUB}/track/{code}, коды L-XXXXXX заявок и RU-XXXXXX заказов) → резерв: публичный API
-// витрины для RU-кодов; статические примеры RU-DEMO01..03 из data/demo-tracks.json.
+// витрины для RU-кодов; статические примеры RU-EXMP01..03 из data/demo-tracks.json.
 import { $, el, t, pick, api, apiErrorText, loadJson, normCode, FLOW, store, mskFmt, pageUrl, append, safeUrl, ApiError } from '../core.js';
 import { HUB_API } from '../config.js';
 import { initChannels } from '../extras.js';
@@ -39,7 +39,7 @@ export async function fetchTrack(code, { timeout = 12000 } = {}) {
   } finally { clearTimeout(timer); }
 }
 
-const DEMO_RE = /^RU-DEMO0[1-3]$/;
+const DEMO_RE = /^RU-EXMP0[1-3]$/;
 
 function stepper(status, names, flow = FLOW) {
   const idx = flow.indexOf(status);

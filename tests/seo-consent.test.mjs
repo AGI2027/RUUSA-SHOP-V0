@@ -1,20 +1,19 @@
-// Решения владельца 2026-12-11: сайт открыт для индексации, новый адрес API, согласие без чекбокса.
+// Решения владельца: DEMO — noindex (2026-12-16, D43/D50), новый адрес API, согласие без чекбокса.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const read = (p) => readFileSync(new URL('../' + p, import.meta.url), 'utf8');
 
-test('pages are indexable; robots.txt allows crawling with Sitemap; sitemap has lastmod', () => {
-  for (const f of ['index.html', 'en/index.html', 'legal.html', 'en/legal.html', 'catalog/index.html']) {
+test('DEMO: pages are noindex, robots.txt disallows crawling; sitemap has lastmod', () => {
+  for (const f of ['index.html', 'en/index.html', 'legal.html', 'en/legal.html', 'catalog/index.html', '404.html']) {
     const h = read(f);
-    assert.ok(!h.includes('noindex'), f);
-    assert.match(h, /<meta name="robots" content="index, follow">/, f);
+    assert.match(h, /<meta name="robots" content="noindex, nofollow">/, f);
     assert.match(h, /<meta name="description" content="[^"]{20,}">/, f);
   }
   const r = read('robots.txt');
-  assert.match(r, /^Allow: \/$/m);
-  assert.match(r, /^Sitemap: https:\/\/agi2027\.github\.io\/RUUSA-SHOP-V0\/sitemap\.xml$/m);
+  assert.match(r, /^Disallow: \/$/m);
+  assert.ok(!/^Allow:/m.test(r));
   const sm = read('sitemap.xml');
   const urls = sm.match(/<url>/g).length;
   assert.equal((sm.match(/<loc>https:\/\/agi2027\.github\.io\/RUUSA-SHOP-V0\/[^<]*<\/loc><lastmod>\d{4}-\d{2}-\d{2}<\/lastmod>/g) || []).length, urls);
@@ -24,7 +23,7 @@ test('pages are indexable; robots.txt allows crawling with Sitemap; sitemap has 
 test('API host is one constant (config.js) mirrored in CSP; consent is a privacy note, not a checkbox', () => {
   const cfg = read('assets/js/config.js');
   const origin = cfg.match(/export const SERVICE_ORIGIN = '(https:\/\/[^']+)'/)[1];
-  assert.equal(origin, 'https://ru-usa.pplx.app');
+  assert.equal(origin, 'https://ruusa.pplx.app');
   const lead = read('assets/js/lead.js');
   assert.match(lead, /consent: true/);
   assert.ok(!lead.includes('err_consent') && !read('assets/js/i18n.js').includes('err_consent'));

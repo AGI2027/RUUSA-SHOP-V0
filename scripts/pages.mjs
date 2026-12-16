@@ -1,6 +1,6 @@
 // RUUSA-SHOP-V0 · содержимое страниц (RU / en-US). Шаблоны — строки; все данные экранируются через L.esc.
 // Динамика (каталог, расчёт, заявка, трекинг) добавляется JS-модулями assets/js/pages/*.js и assets/js/lead.js.
-// Правила текстов (PROMPT Z): только выгоды, утвердительные формулировки; условия — «Все подробности уточняйте у менеджера»;
+// Правила текстов (PROMPT Z, D50): без ДЕМО-ярлыков на клиентских экранах (одна нейтральная строка — legal.html), только выгоды, утвердительные формулировки; условия — «Все подробности уточняйте у менеджера»;
 // юридические формулировки — только на legal.html («Информация для клиентов»).
 
 const CAT_INFO = {
@@ -163,7 +163,7 @@ export function PAGES(catalog) {
 <p class="eyebrow">${T('США → Россия · личная доставка в чемодане', 'US → Russia · hand-carried in our suitcase')}</p>
 <h1 id="h1">${T('Оригинальные товары из США — под ваш заказ', 'Original US goods, bought for your order')}</h1>
 <p class="lead">${T('Выкупаем товар в американском магазине, привозим в Москву и передаём вам через СДЭК или Авито Доставку. Менеджер рассчитает стоимость и проведёт заказ от ссылки до получения.', 'We buy the item from a US store, bring it to Moscow and hand it over via CDEK or Avito Delivery. A manager prices it and guides your order from link to delivery.')}</p>
-<p class="cta-row"><a class="btn btn-primary" href="#lead" data-lead-open>${T('Оставить заявку', 'Send a request')}</a> ${L.tgBtn('site_home')}</p>
+<p class="cta-row"><a class="btn btn-primary" href="#lead" data-lead-open>${T('Оставить заявку', 'Send a request')}</a> ${L.mgrBtn()}</p>
 <p class="small hero-terms">${T('Оплата в два этапа: 50% при заказе, 50% при получении.', 'Pay in two steps: 50% when you order, 50% on delivery.')}</p>
 </div>
 <div class="hero-art" aria-hidden="true">${heroSvg()}</div>
@@ -206,7 +206,7 @@ export function PAGES(catalog) {
 <p><a href="${L.href('calculator.html')}">${T('Полный калькулятор с весом и размерами', 'Full calculator with weight and size')}</a></p></section>
 <section class="bv-band" aria-labelledby="bv-h"><h2 id="bv-h">Beauty Vibe</h2>
 <p>${T('Косметика и ароматы — в нашем партнёрском бьюти-магазине Beauty Vibe. Заказы из него оформляются здесь, в RUUSA.', 'Cosmetics and fragrance live in our partner beauty store, Beauty Vibe. Its orders are placed here, at RUUSA.')}</p>
-<p><a class="btn" href="https://agi2027.github.io/BEAUTY-VIBE-SHOP-V0/${L.lang === 'en' ? 'en/' : ''}">${T('Перейти в Beauty Vibe', 'Visit Beauty Vibe')} →</a></p></section>
+<p><a class="btn" href="${L.bv('home_band')}">${T('Перейти в Beauty Vibe', 'Visit Beauty Vibe')} →</a></p></section>
 <section class="gift-band" aria-labelledby="gb-h"><h2 id="gb-h">${T('Подарите выбор из США', 'Give a choice from the US')}</h2>
 <p>${T('Сертификат RUUSA: получатель сам выберет товар, а мы привезём.', 'A RUUSA certificate: the recipient picks the item, and we bring it.')}</p>
 <p><a class="btn" href="${L.href('gift-cards.html')}">${T('Сертификаты RUUSA', 'RUUSA certificates')}</a></p></section>
@@ -356,8 +356,8 @@ ${L.tgBtn('site_calculator')}
 <section class="step" aria-labelledby="s2-h">
 <h2 id="s2-h">${T('Ключевые условия', 'Key terms')}</h2>
 ${L.terms()}
-<p class="small"><a href="${L.href('legal.html')}">${T('Информация для клиентов', 'Customer information')}</a> · <span class="demo-tag">${T('Демо-версия: оплата показана как пример*', 'Demo version: payment is shown as an example*')}</span></p>
-<p class="small muted">${T('* см. п. 15.1', '* see section 15.1')}</p>
+<p class="small"><a href="${L.href('legal.html')}">${T('Информация для клиентов', 'Customer information')}</a></p>
+${L.askManager('site_preorder')}
 </section>
 ${L.leadForm({ source: 'site_preorder', title: T('Оставить заявку на заказ', 'Send an order request'), cta: T('Отправить заявку', 'Send request') })}
 <noscript><p class="callout">${T('Включите JavaScript для отправки заявки — или напишите нам в Telegram.', 'Turn on JavaScript to send the request, or message us on Telegram.')} <a href="${L.TG.start('site_preorder')}">@ruusa_bot</a></p></noscript>`;
@@ -377,9 +377,9 @@ ${L.leadForm({ source: 'site_preorder', title: T('Оставить заявку 
 </form>
 <section aria-labelledby="ex-h"><h2 id="ex-h" class="h3">${T('Примеры статусов', 'Status examples')}</h2>
 <ul class="chips">
-<li><a class="chip" href="#RU-DEMO01">RU-DEMO01 · ${T('В пути (рейс)', 'In transit (flight)')}</a></li>
-<li><a class="chip" href="#RU-DEMO02">RU-DEMO02 · ${T('В Москве', 'In Moscow')}</a></li>
-<li><a class="chip" href="#RU-DEMO03">RU-DEMO03 · ${T('Вручён', 'Delivered')}</a></li>
+<li><a class="chip" href="#RU-EXMP01">RU-EXMP01 · ${T('В пути (рейс)', 'In transit (flight)')}</a></li>
+<li><a class="chip" href="#RU-EXMP02">RU-EXMP02 · ${T('В Москве', 'In Moscow')}</a></li>
+<li><a class="chip" href="#RU-EXMP03">RU-EXMP03 · ${T('Вручён', 'Delivered')}</a></li>
 </ul>
 <p data-recent class="small"></p></section>
 <section data-track-out aria-live="polite" aria-label="${T('Результат', 'Result')}"></section>
@@ -615,17 +615,16 @@ const FAQ_DATA = [
   ['pay', 'Нужно платить всё сразу?', 'Do I have to pay everything at once?', 'Достаточно предоплаты 50%* — и мы выкупаем товар именно для вас, вторая часть — при получении.', 'A 50% prepayment* is enough: we buy the item just for you, and the rest is paid on delivery.', null, false, ['8.4']],
   ['time', 'Сколько идёт заказ?', 'How long does an order take?', 'Обычно несколько недель от выкупа до получения — точный срок подскажем по вашему заказу.', 'Usually a few weeks from purchase to delivery; we will tell you the exact timing for your order.'],
   ['time', 'Как часто рейсы?', 'How often are flights?', 'Курьеры летают регулярно — ближайшую дату показываем на странице рейсов.', 'Our couriers fly regularly; the next date is on the flights page.', ['flights.html', 'Рейсы', 'Flights']],
-  ['time', 'Успеете к празднику или дню рождения?', 'Will it arrive in time for a holiday or birthday?', 'Напишите дату — проверим ближайший рейс и честно скажем, успеваем ли.', 'Tell us the date, and we will check the next flight and tell you honestly whether we can make it.'],
+  ['time', 'Успеете к празднику или дню рождения?', 'Will it arrive in time for a holiday or birthday?', 'Напишите дату — менеджер подберёт ближайший рейс под ваш праздник.', 'Tell us the date, and your manager will pick the best flight for your occasion.'],
   ['trust', 'Как убедиться, что вам можно доверять?', 'How can I be sure you are trustworthy?', 'Мы работаем открыто: показываем чек магазина и держим вас в курсе на каждом этапе.', 'We work openly: we show the store receipt and keep you updated at every stage.'],
-  ['trust', 'Какие гарантии, что товар приедет?', 'What guarantees are there that the item will arrive?', 'Мы присылаем подтверждение покупки и статусы по пути, а менеджер всегда на связи.', 'We send a purchase confirmation and status updates along the way, and your manager is always available.'],
+  ['trust', 'Как я узнаю, где мой заказ?', 'How will I know where my order is?', 'Мы присылаем подтверждение покупки и статусы по пути, а менеджер всегда на связи.', 'We send a purchase confirmation and status updates along the way, and your manager is always available.'],
   ['trust', 'Это оригинал?', 'Is it the original?', 'Да, мы покупаем только на официальных сайтах брендов и в крупных магазинах США*.', 'Yes, we only buy from official brand websites and major US stores*.', null, false, ['7.10']],
   ['trust', 'Как вы проверяете товар?', 'How do you check the item?', 'Покупаем в магазинах США, сверяем чек с заказом, фотографируем товар в Москве и передаём документы магазина вместе с ним.', 'We buy from US stores, match the receipt to the order, photograph the item in Moscow and pass on the store documents with it.'],
   ['trust', 'Пришлёте чек из магазина?', 'Will you send the store receipt?', 'Да, по запросу пришлём чек или подтверждение заказа из магазина.', 'Yes, on request we send the receipt or the store’s order confirmation.'],
-  ['trust', 'Если товар пришёл бракованный?', 'What if the item arrives faulty?', 'Пришлите фото — разберёмся вместе и предложим решение.', 'Send us a photo, and we will sort it out together and suggest a solution.'],
   ['what', 'Что можно заказать?', 'What can I order?', 'Парфюмерию, косметику, витамины, одежду, часы, украшения, гаджеты и почти любой товар по ссылке.', 'Fragrance, cosmetics, vitamins, apparel, watches, jewelry, gadgets and almost any item by link.', null, true],
   ['what', 'Где вы покупаете?', 'Where do you buy?', 'На официальных сайтах брендов и в больших магазинах США: Amazon, Nike, Sephora и других.', 'On official brand websites and at major US stores such as Amazon, Nike, Sephora and others.'],
   ['what', 'Из каких магазинов можно заказать?', 'Which stores can I order from?', 'Почти из любого магазина США — пришлите ссылку. Калькулятор узнаёт популярные магазины и сам подставит категорию и вес.', 'Almost any US store: just send a link. The calculator recognises popular stores and fills in the category and weight.', ['calculator.html', 'Вставить ссылку', 'Paste a link']],
-  ['what', 'Можно ли привезти духи?', 'Can you bring perfume?', 'Пришлите ссылку на конкретный аромат — проверим, сможем ли привезти.', 'Send a link to the exact fragrance, and we will check whether we can bring it.'],
+  ['what', 'Можно ли привезти духи?', 'Can you bring perfume?', 'Да, ароматы — одна из любимых категорий: пришлите ссылку, и менеджер подскажет удобный объём для чемодана.', 'Yes, fragrance is one of our favorite categories: send a link, and your manager will suggest the best size for the suitcase.'],
   ['what', 'А технику с аккумулятором или пауэрбанк?', 'What about devices with batteries or power banks?', 'Технику с аккумуляторами проверяем по каждой модели — пришлите ссылку.', 'We check devices with batteries model by model, so send us a link.'],
   ['what', 'Можно алкоголь или еду?', 'Can you bring alcohol or food?', 'Пришлите ссылку — менеджер проверит товар по правилам перевозки и ввоза* и предложит удобный вариант.', 'Send a link, and your manager will check the item against carriage and import rules* and suggest a convenient option.', null, false, ['5.1']],
   ['what', 'Какой размер взять?', 'Which size should I choose?', 'Пришлите свои мерки в сантиметрах — подберём размер по таблице бренда.', 'Send your measurements in centimeters, and we will pick the size from the brand’s chart.'],
@@ -636,8 +635,7 @@ const FAQ_DATA = [
   ['ship', 'Где мой заказ?', 'Where is my order?', 'Введите код заявки на странице статуса — или спросите Руслана в чате, он проверит и напишет.', 'Enter your request code on the status page, or ask Ruslan in chat and he will check.', ['track.html', 'Статус заказа', 'Order status']],
   ['ship', 'Есть трек-номер?', 'Is there a tracking number?', 'Да, трек будет, когда посылка поедет по России, — пришлём сразу.', 'Yes, you get a tracking number once the parcel is on its way within Russia, and we send it right away.'],
   ['change', 'Как изменить или отменить заказ?', 'How do I change or cancel an order?', 'Пока товар ждёт выкупа в США, напишите нам — отменим или изменим заказ.', 'While the item is waiting to be bought in the US, message us and we will cancel or change the order.', null, true],
-  ['change', 'Как оформить возврат?', 'How do I return an item?', 'Если сообщите до отправки из США, постараемся вернуть в магазин. Поэтому мы заранее помогаем с выбором.', 'If you tell us before it leaves the US, we will try to return it to the store. That is why we help you choose in advance.'],
-  ['change', 'Что будет, если товар закончится в магазине?', 'What if the item sells out at the store?', 'Вернём деньги или предложим замену — как вам удобнее.', 'We refund you or suggest a replacement, whichever suits you.'],
+  ['change', 'Как оформить возврат?', 'How do I return an item?', '', '', null, true],
   ['change', 'Какие документы я получу?', 'What documents will I get?', '', '', null, true],
   ['contact', 'Как с вами связаться?', 'How can I reach you?', 'Пишите Руслану в чат на сайте, в Telegram или оставьте заявку с WhatsApp*, MAX или телефоном — ответим там, где вам удобно.', 'Message Ruslan in the site chat or on Telegram, or send a request with WhatsApp*, MAX or a phone number, and we reply wherever suits you.', null, false, ['9.3', 'WhatsApp']],
   ['contact', 'Руслан — бот или живой человек?', 'Is Ruslan a bot or a real person?', 'Руслан — ИИ-помощник RUUSA*. Если вопрос сложный, он подключит менеджера.', 'Ruslan is RUUSA’s AI assistant*. If a question is complex, he brings in a manager.', null, false, ['10.12']],
@@ -689,12 +687,10 @@ ${fn('*¹ см. п. 8.4 · *² см. п. 12.7 · *³ см. п. 8.3 · *⁴ см.
 <section id="pd" aria-labelledby="pd-h"><h2 id="pd-h">${T('Согласие на обработку персональных данных', 'Consent to personal data processing')}</h2>
 <p>${T('Продолжая пользоваться сайтом, ботом или Mini App RUUSA и отправляя заявку, вы даёте RUUSA согласие на обработку ваших данных (имя, контакт в Telegram или телефон, текст заявки) для связи по заявке и выполнения заказа, включая передачу службе доставки. ' + L.privacy.ru + ' ✅', 'By continuing to use the RUUSA website, bot or Mini App and sending a request, you give RUUSA consent to process your data (name, Telegram contact or phone, request text) to contact you about the request and fulfil the order, including sharing it with the delivery service. ' + L.privacy.en + ' ✅').replace('*²', '*')}</p>
 ${fn('* см. п. 10.3', '* see section 10.3')}</section>
-<section aria-labelledby="demo-h"><h2 id="demo-h">${T('Об ознакомительном режиме', 'About preview mode')}</h2><ul>
-<li>${T('Сайт работает в ознакомительном режиме*¹: условия заказа подтверждает менеджер, а оплата показана как пример — деньги остаются на вашей карте.', 'The site runs in preview mode*¹: your manager confirms the order terms, and payment is shown as an example, so the money stays on your card.')}</li>
-<li>${T('Иллюстрации нарисованы для витрины; названия брендов указаны, чтобы описать товар*².', 'Illustrations are drawn for the storefront; brand names are given to describe the goods*².')}</li>
-<li>${T('Страницы открыты для поисковых систем и перечислены в sitemap.xml.', 'Pages are open to search engines and listed in sitemap.xml.')}</li>
-</ul>
-${fn('*¹ см. п. 15.1 · *² см. п. 7.11, 7.12', '*¹ see section 15.1 · *² see sections 7.11, 7.12')}</section>
+<section aria-labelledby="mode-h"><h2 id="mode-h">${T('Режим работы сайта', 'Site mode')}</h2>
+<p data-site-mode>${T('Сайт работает в тестовом режиме, оформление заказов подтверждает менеджер.', 'The site runs in test mode; a manager confirms every order.')}</p>
+<p class="small">${T('Иллюстрации нарисованы для витрины; названия брендов указаны, чтобы описать товар*.', 'Illustrations are drawn for the storefront; brand names are given to describe the goods*.')}</p>
+${fn('* см. п. 7.11, 7.12', '* see sections 7.11, 7.12')}</section>
 <section aria-labelledby="rules-h"><h2 id="rules-h">${T('Как мы везём', 'How we carry goods')}</h2><ul>
 <li>${T('Жидкости и парфюмерию везём до 0,5 л на единицу и до 2 л на рейс; запасные аккумуляторы и пауэрбанки путешествуют только в ручной клади*¹.', 'Liquids and fragrance travel at up to 0.5 L per item and 2 L per flight; spare batteries and power banks travel in carry-on only*¹.')}</li>
 <li>${T('Удобный формат заказа — от $90 до $10 000 и до 10 кг. Лекарства, БАДы, алкоголь и крупные покупки менеджер проверит по правилам перевозки и ввоза до оплаты*².', 'The best fit is $90 to $10,000 and up to 10 kg. Your manager checks medicines, supplements, alcohol and large purchases against carriage and import rules before payment*².')}</li>

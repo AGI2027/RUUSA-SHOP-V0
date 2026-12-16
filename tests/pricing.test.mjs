@@ -139,7 +139,7 @@ test('demo tracking codes cannot collide with live codes', () => {
   const live = /^RU-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{6}$/;
   for (const t of tr.tracks) {
     assert.ok(!live.test(t.code), t.code);
-    assert.match(t.code, /^RU-DEMO0[1-9]$/);
+    assert.match(t.code, /^RU-EXMP0[1-9]$/);
   }
   const statuses = new Set(tr.tracks.flatMap((t) => t.timeline.map((e) => e.code)));
   for (const s of tr.flow) assert.ok(statuses.has(s), 'status not covered: ' + s);

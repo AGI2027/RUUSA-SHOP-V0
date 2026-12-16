@@ -101,7 +101,13 @@ function errorView(out, r, start) {
   initChannels(out);
 }
 
-const FIELDS = ['what', 'name', 'telegram', 'whatsapp', 'max', 'phone', 'email', 'vk', 'website', 'category', 'product_slug', 'price_usd'];
+const FIELDS = ['what', 'name', 'website', 'category', 'product_slug', 'price_usd'];
+
+/** Форма из 4 полей: «способ связи» (channel) + «ник или номер» (contact) → поле канала telegram/whatsapp/max/phone. */
+export function contactFromPair(channel, contact) {
+  const ch = REQUIRED_CHANNELS.includes(channel) ? channel : 'telegram';
+  return { [ch]: String(contact || '') };
+}
 
 export function initLead() {
   for (const a of $$('[data-lead-open]')) a.addEventListener('click', (e) => { if ($('#lead')) { e.preventDefault(); openLead(); } });
@@ -111,24 +117,22 @@ export function initLead() {
     const btn = $('[data-lead-btn]', form);
     form.addEventListener('input', (e) => {
       const n = e.target.name;
-      if (n === 'what' || n === 'email' || n === 'vk') setErr(form, n, '');
-      if (REQUIRED_CHANNELS.includes(n)) { setErr(form, 'contacts', ''); for (const k of REQUIRED_CHANNELS) form.elements[k].setAttribute('aria-invalid', 'false'); }
+      if (n === 'what') setErr(form, n, '');
+      if (n === 'contact' || n === 'channel') { setErr(form, 'contacts', ''); form.elements.contact.setAttribute('aria-invalid', 'false'); }
     });
     let sending = false;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (sending) return;
       const f = form.elements;
-      const v = Object.fromEntries(FIELDS.map((k) => [k, f[k] ? f[k].value : '']));
+      const v = { ...Object.fromEntries(FIELDS.map((k) => [k, f[k] ? f[k].value : ''])), ...contactFromPair(f.channel && f.channel.value, f.contact && f.contact.value) };
       v.source = form.dataset.source;
       const { body, errors } = buildLead(v);
       setErr(form, 'what', errors && errors.what);
-      setErr(form, 'email', errors && errors.email);
-      setErr(form, 'vk', errors && errors.vk);
       setErr(form, 'contacts', errors && errors.contacts);
-      for (const k of REQUIRED_CHANNELS) f[k].setAttribute('aria-invalid', errors && errors.contacts && (!errors.field || errors.field === k) ? 'true' : 'false');
+      f.contact.setAttribute('aria-invalid', errors && errors.contacts ? 'true' : 'false');
       if (errors) {
-        if (errors.what) f.what.focus(); else if (errors.contacts) f[errors.field || 'telegram'].focus(); else if (errors.email) f.email.focus(); else f.vk.focus();
+        if (errors.what) f.what.focus(); else f.contact.focus();
         return;
       }
       sending = true; btn.disabled = true; btn.setAttribute('aria-busy', 'true');

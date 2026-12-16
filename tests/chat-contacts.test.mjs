@@ -56,18 +56,24 @@ test('chat widget mount + styles on every page; one widget source', () => {
   assert.ok(read('assets/js/app.js').includes('initChat()'));
 });
 
-test('lead form: contact group with a red asterisk, four channels, optional email without asterisk', () => {
+test('lead form: 4 fields (what · contact method · username or number · name) + privacy note, red asterisk', () => {
   for (const f of ['index.html', 'en/index.html', 'request.html', 'preorder.html', 'catalog/item/la-mer-creme-30.html']) {
     const h = read(f);
-    const fs = h.match(/<fieldset class="f-field contact-set"[\s\S]*?<\/fieldset>/)[0];
-    assert.match(fs, /<legend>[^<]+ <span class="req" aria-hidden="true">\*<\/span>/, f);
-    for (const n of ['telegram', 'whatsapp', 'max', 'phone']) assert.ok(fs.includes(`name="${n}"`), f + ' ' + n);
-    assert.ok(!fs.includes('name="email"'), 'email is outside the required group');
-    const email = h.match(/<div class="f-field"><label for="ld-email">([^<]+)<\/label><input id="ld-email" name="email" type="email"/);
-    assert.ok(email && !email[1].includes('*'), f);
-    assert.ok(!/name="email"[^>]*required/.test(h), f);
-    assert.ok(!h.includes('name="contact_method"') && !h.includes('name="contact"'), f);
+    const form = h.match(/<form class="lead-form"[\s\S]*?<\/form>/)[0];
+    const visible = [...form.matchAll(/<(?:input|select|textarea) [^>]*name="([^"]+)"[^>]*/g)]
+      .filter((m) => !/type="hidden"/.test(m[0]) && m[1] !== 'website').map((m) => m[1]).sort();
+    assert.deepEqual(visible, ['channel', 'contact', 'name', 'what'], f);
+    assert.match(form, /<p class="f-label" id="ld-contacts-l">[^<]+ <span class="req" aria-hidden="true">\*<\/span>/, f);
+    for (const n of ['telegram', 'whatsapp', 'max', 'phone']) assert.ok(form.includes(`<option value="${n}">`), f + ' ' + n);
+    assert.ok(!/name="(email|vk|telegram)"/.test(form), f);
+    assert.ok(form.includes('href="https://t.me/ruusa_bot?start=site_ruusa_lead"'), f + ' manager button');
   }
+});
+
+test('contactFromPair maps the method select to the channel field', async () => {
+  const src = read('assets/js/lead.js');
+  assert.match(src, /export function contactFromPair\(channel, contact\)/);
+  assert.match(src, /REQUIRED_CHANNELS\.includes\(channel\) \? channel : 'telegram'/);
 });
 
 test('API base lives only in assets/js/config.js; no old hosts anywhere', () => {

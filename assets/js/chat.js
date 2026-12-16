@@ -1,4 +1,4 @@
-// Руслан — ИИ-менеджер RUUSA · виджет чата сайта (демо-версия).
+// Руслан — ИИ-менеджер RUUSA · виджет чата сайта.
 // ОДИН исходник: RUUSA-SHOP-V0/assets/js/chat.js; в BEAUTY-VIBE-SHOP-V0 — копия без правок (тема — в chat.css/site.css).
 // Без зависимостей. DOM — только createElement/textContent. Контракт: RUUSA-ADMIN-V0/docs/RUSLAN-CONTRACT.md.
 //   POST {RUSLAN}/start    {channel, name?, page?}                    → {conversation_id, visitor_token, status, messages}
@@ -138,8 +138,7 @@ export function initChat(opts = {}) {
   const panel = h('section', { class: 'rc-panel', id: uid, role: 'dialog', 'aria-modal': 'false', 'aria-labelledby': uid + '-t', 'aria-describedby': uid + '-st', hidden: true },
     h('header', { class: 'rc-head' }, h('span', { class: 'rc-avatar', 'aria-hidden': 'true' }, 'Р'),
       h('div', { class: 'rc-head-text' }, h('h2', { class: 'rc-title', id: uid + '-t' }, S.title), status), closeBtn),
-    log, typing, note, qrBox, form,
-    h('p', { class: 'rc-foot' }, h('span', { class: 'rc-demo' }, LANG === 'en' ? 'Demo version' : 'Демо-версия')));
+    log, typing, note, qrBox, form);
   mount.replaceChildren(launcher, panel);
   mount.classList.add('rc-ready');
 

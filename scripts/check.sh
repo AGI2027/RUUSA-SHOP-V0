@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lint & test для сайта RUUSA: демо-ярлык, открыт для индексации, CSP, SEO-мета, форма заявки со строкой согласия, отсутствие внутренних данных,
+# Lint & test для сайта RUUSA: без ДЕМО-ярлыков на клиентских экранах (D50), noindex (DEMO), CTA, CSP, SEO-мета, форма заявки со строкой согласия, отсутствие внутренних данных,
 # актуальность сборки и sitemap, unit-тесты расчёта, наполненность каталога, безопасный DOM.
 set -euo pipefail
 fail=0
@@ -14,10 +14,16 @@ for f in README.md SECURITY.md NOTICE .gitignore .github/CODEOWNERS index.html e
   [ -e "$f" ] || err "MISSING: $f"
 done
 
-# 1. Каждая HTML-страница: один демо-ярлык, без noindex, CSP, canonical/OG/twitter, один h1, верный lang, без «ДЕМО ·»
+# 1. Каждая HTML-страница: без ДЕМО-ярлыков (D50), noindex, CSP, canonical/OG/twitter, один h1, верный lang, CTA
 while IFS= read -r f; do
-  n=$(grep -o 'data-demo-label' "$f" | wc -l); [ "$n" = 1 ] || err "DEMO LABEL COUNT $n: $f"
-  grep -q 'noindex' "$f" && err "noindex PRESENT: $f"
+  grep -q 'data-demo-label\|class="demo-' "$f" && err "DEMO LABEL PRESENT: $f"
+  # видимый текст (без <head>, скриптов и атрибутов) — без «ДЕМО/DEMO/Демо-версия»
+  if sed -e '1,/<\/head>/d' "$f" | sed -e 's/<[^>]*>/ /g' | grep -Eq 'ДЕМО|DEMO|[Дд]емо|[Dd]emo version'; then err "DEMO TEXT ON CLIENT SCREEN: $f"; fi
+  grep -q '<meta name="robots" content="noindex, nofollow">' "$f" || err "NO noindex: $f"
+  grep -q 'data-lead-open>[^<]*\(Оставить заявку\|Send a request\)' "$f" || err "NO «Оставить заявку» CTA: $f"
+  grep -q 'href="https://t.me/ruusa_bot?start=site_ruusa_lead"[^>]*>[^<]*\(Написать менеджеру\|Message a manager\)' "$f" || err "NO «Написать менеджеру» CTA: $f"
+  grep -q 'data-sticky-cta' "$f" || err "NO STICKY CTA: $f"
+  grep -q 'ru-usa\.pplx\.app' "$f" && err "OLD API HOST ru-usa: $f"
   grep -q '<meta name="description" content="[^"]\{20,\}"' "$f" || err "NO META DESCRIPTION: $f"
   grep -Eq 'ДЕМО ·|DEMO ·|class="demo-banner' "$f" && err "DEMO BANNER/PREFIX: $f"
   grep -Eq 'class="fnref|data-footnotes' "$f" && err "FOOTNOTE MARKERS ON STOREFRONT: $f"
@@ -25,7 +31,6 @@ while IFS= read -r f; do
   for m in 'og:title' 'og:description' 'og:url' 'og:image' 'twitter:card'; do grep -q "$m" "$f" || err "NO $m: $f"; done
   grep -q 'https://t.me/ruusa_bot?start=site_' "$f" || err "NO TELEGRAM CTA: $f"
   grep -q "connect-src[^;]*$API_ORIGIN" "$f" || err "CSP connect-src lacks $API_ORIGIN: $f"
-  grep -q '<meta name="robots" content="index, follow">' "$f" || err "ROBOTS META: $f"
   grep -q 'http-equiv="Content-Security-Policy"' "$f" || err "NO CSP: $f"
   grep -Eq '<title>[^<]*(ДЕМО|DEMO)' "$f" && err "DEMO IN TITLE: $f"
   n=$(grep -o '<h1[ >]' "$f" | wc -l); [ "$n" = 1 ] || err "H1 COUNT $n: $f"
@@ -39,12 +44,14 @@ while IFS= read -r f; do
   grep -Eqi 'type="password"|autocomplete="cc-' "$f" && err "PII FIELD: $f"
   if grep -Eqi 'type="email"' "$f" && ! grep -q 'name="telegram"' "$f"; then err "EMAIL FIELD OUTSIDE LEAD FORM: $f"; fi
   grep -q 'name="consent"' "$f" && err "CONSENT CHECKBOX PRESENT: $f"
-  # форма заявки: группа каналов со звёздочкой, email без звёздочки, строка о конфиденциальности (без чекбокса)
-  if grep -q 'name="telegram"' "$f"; then
-    for n in whatsapp max phone email; do grep -q "name=\"$n\"" "$f" || err "LEAD FORM WITHOUT $n: $f"; done
+  # форма заявки: не более 4 видимых полей (что · способ связи · ник или номер · имя) + строка о конфиденциальности
+  if grep -q 'data-lead ' "$f"; then
+    form=$(sed -n '/<form class="lead-form"/,/<\/form>/p' "$f")
+    nf=$(printf '%s' "$form" | grep -oE '<(input|select|textarea) [^>]*' | grep -vE 'type="hidden"|name="website"' | wc -l)
+    [ "$nf" -le 4 ] || err "LEAD FORM HAS $nf VISIBLE FIELDS (>4): $f"
+    for n in what channel contact; do grep -q "name=\"$n\"" <<<"$form" || err "LEAD FORM WITHOUT $n: $f"; done
     grep -q '<span class="req" aria-hidden="true">\*</span>' "$f" || err "CONTACT GROUP WITHOUT ASTERISK: $f"
     grep -Eq 'class="consent-note">[^<]*(конфиденциальности|privacy)[^<]*<span aria-hidden="true">✅</span>' "$f" || err "LEAD FORM WITHOUT PRIVACY NOTE: $f"
-    grep -q 'name="contact_method"' "$f" && err "OLD CONTACT RADIO: $f"
   fi
   # виджет «Руслан — ИИ-менеджер» — на каждой странице
   [ "$(grep -o 'data-ruslan ' "$f" | wc -l)" = 1 ] || err "CHAT WIDGET MOUNT: $f"
@@ -78,9 +85,11 @@ done
 grep -q 'networkFirst' sw.js && grep -q 'url.origin !== self.location.origin' sw.js || err "SW MUST BE NETWORK-FIRST AND SAME-ORIGIN"
 [ "$(grep -rl 'serviceWorker.register' assets/js | wc -l)" = 1 ] || err "SW REGISTER MUST BE ONLY IN app.js"
 grep -q "credentials: 'omit'" assets/js/lead.js || err "lead fetch must use credentials:'omit'"
-grep -q 'Sitemap: https://agi2027.github.io/RUUSA-SHOP-V0/sitemap.xml' robots.txt || err "robots.txt lacks Sitemap"
-grep -q '^Allow: /$' robots.txt || err "robots.txt lacks Allow: /"
-grep -q '^Disallow: /' robots.txt && err "robots.txt Disallow present"
+grep -q '^Disallow: /$' robots.txt || err "robots.txt lacks Disallow: / (DEMO)"
+# одна нейтральная строка о режиме — только на legal.html (RU и EN)
+grep -q 'data-site-mode>Сайт работает в тестовом режиме, оформление заказов подтверждает менеджер.<' legal.html || err "legal.html: no neutral mode line"
+grep -q 'data-site-mode>' en/legal.html || err "en/legal.html: no neutral mode line"
+[ "$(git ls-files '*.html' | xargs grep -l 'data-site-mode' | wc -l)" = 2 ] || err "mode line must be only on legal.html"
 # адрес API — только в config.js; старых доменов нет
 [ "$(grep -rlE 'https://[a-z0-9.-]+\.pplx\.app' assets/js scripts | wc -l)" = 1 ] || err "API HOST MUST BE ONLY IN assets/js/config.js"
 if git ls-files | grep -v '^docs/' | xargs grep -lE 'ruusa-hub\.pplx\.app|ruusashop\.pplx\.app' 2>/dev/null; then err "OLD API HOSTS"; fi

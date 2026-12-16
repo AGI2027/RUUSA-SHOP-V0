@@ -43,7 +43,7 @@
  },
  "tracks": [
   {
-   "code": "RU-DEMO01",
+   "code": "RU-EXMP01",
    "example": true,
    "category": "perfume",
    "item_ru": "Парфюмерия · 0,4 кг",
@@ -103,7 +103,7 @@
    ]
   },
   {
-   "code": "RU-DEMO02",
+   "code": "RU-EXMP02",
    "example": true,
    "category": "watches",
    "item_ru": "Часы · 0,35 кг",
@@ -179,7 +179,7 @@
    ]
   },
   {
-   "code": "RU-DEMO03",
+   "code": "RU-EXMP03",
    "example": true,
    "category": "cosmetics",
    "item_ru": "Косметика · 0,8 кг",

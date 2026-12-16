@@ -1,6 +1,6 @@
-// RUUSA · единственное место с адресами бэкенда и внешних каналов (демо-версия).
+// RUUSA · единственное место с адресами бэкенда и внешних каналов.
 // Хост сервиса меняется только здесь: SERVICE_ORIGIN. Сборка (scripts/build.mjs) берёт его же для CSP connect-src.
-export const SERVICE_ORIGIN = 'https://ru-usa.pplx.app';
+export const SERVICE_ORIGIN = 'https://ruusa.pplx.app';
 export const SERVICE = SERVICE_ORIGIN + '/port/8000';
 /** Публичный API: fx, products, quote, preorders, track, flights/next, delivery/estimate, ruslan/*. */
 export const PUBLIC_API = SERVICE + '/api/public';
