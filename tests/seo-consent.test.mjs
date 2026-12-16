@@ -23,7 +23,7 @@ test('DEMO: pages are noindex, robots.txt disallows crawling; sitemap has lastmo
 test('API host is one constant (config.js) mirrored in CSP; consent is a privacy note, not a checkbox', () => {
   const cfg = read('assets/js/config.js');
   const origin = cfg.match(/export const SERVICE_ORIGIN = '(https:\/\/[^']+)'/)[1];
-  assert.equal(origin, 'https://ruusa.pplx.app');
+  assert.equal(origin, 'https://adminsruusa.pplx.app');
   const lead = read('assets/js/lead.js');
   assert.match(lead, /consent: true/);
   assert.ok(!lead.includes('err_consent') && !read('assets/js/i18n.js').includes('err_consent'));
